@@ -1,3 +1,5 @@
+import {historyForTrial} from './loop.mjs'
+import {diagnose} from './diagnose.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {extract} from './build-bank.mjs'
@@ -72,4 +74,23 @@ test('guarded controller only changes the instruction on a retry',()=>{
   assert.ok(retried.messages[1].content.endsWith(original.messages[1].content))
   assert.deepEqual(retried.format,original.format)
   assert.deepEqual(retried.options,original.options)
+})
+
+test('recognize a return after review and keep histories private to the trial',()=>{
+  const history=historyForTrial()
+  const selected={text:'Selected A',actions:['Finish','Review slot','Clear'],panel:{receipts:[]}}
+  const reviewed={...selected,actions:['Finish','Book studio','Clear']}
+  history.remember(selected,'Review slot')
+  assert.equal(history.revisit(reviewed),null)
+  history.remember(reviewed,'Select A')
+  assert.match(history.revisit(structuredClone(selected)),/Review slot/)
+  assert.equal(history.revisit({...selected,text:'Selected B'}),null)
+  assert.equal(history.revisit({...selected,panel:{receipts:['Booked']}}),null)
+  assert.equal(historyForTrial().revisit(selected),null)
+})
+
+test('a review cycle requires the same selection before both reviews',()=>{
+  const check=label=>diagnose({steps:['Select A','Review slot',label,'Review slot'].map(action=>({action}))})
+  assert.equal(check('Select A').repeatedReview,true)
+  assert.equal(check('Select B').repeatedReview,false)
 })

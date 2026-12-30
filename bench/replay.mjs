@@ -9,6 +9,7 @@ import {openWorkspace,observe,receipts} from './site.mjs'
 import {readPanel} from './structured.mjs'
 import {readAction,requestFor} from './agent.mjs'
 import {planRequest,validPlan,actionRequest,rejected,stalled} from './planning.mjs'
+import {historyForTrial} from './loop.mjs'
 import {guardedClick} from './executor.mjs'
 
 const dev=tasks.filter(t=>t.split==='development')
@@ -17,8 +18,9 @@ assert.ok(dirs.length,'Supply one or more workflow-v2 batches')
 
 async function replay(page,task,run,manifest){
   const {variant,config}=manifest
-  const planning=['planning','memory','recovery'].includes(variant)
-  const recovery=['guarded','recovery'].includes(variant)
+  const planning=['planning','memory','recovery','loop'].includes(variant)
+  const recovery=['guarded','recovery','loop'].includes(variant)
+  const history=historyForTrial()
   let plan,previous,retry,used,finished=false,remaining=config.maxGenerated
   for(const [i,step] of run.steps.entries()){
     assert.ok(!finished,'Actions after Finish')
@@ -35,6 +37,10 @@ async function replay(page,task,run,manifest){
     if(variant!=='reactive')obs.panel=await readPanel(page)
     if(recovery && !used && stalled(obs,previous)){
       used=retry='The page did not change after '+run.steps[i-1].action+'.'
+    }
+    if(recovery && !used && variant==='loop'){
+      retry=history.revisit(obs)
+      if(retry)used=retry
     }
     const request=variant==='reactive'?requestFor(task.goal,obs,remaining):
       actionRequest(task.goal,obs,remaining,plan,run.memory,retry)
@@ -57,6 +63,7 @@ async function replay(page,task,run,manifest){
       finished=true
       continue
     }
+    if(variant==='loop')history.remember(obs,action)
     previous=obs
     assert.equal(await guardedClick(page,action),step.rejected??null)
   }
@@ -74,7 +81,7 @@ try{
     const manifest=read('manifest')
     assert.equal(manifest.protocol,'workflow-v2')
     assert.deepEqual(manifest.tasks,dev.map(t=>t.id))
-    for(const file of ['site.mjs','workspace.html','tasks.mjs','structured.mjs','executor.mjs','planning.mjs','agent.mjs']){
+    for(const file of ['site.mjs','workspace.html','tasks.mjs','structured.mjs',...(manifest.hashes['loop.mjs']?['loop.mjs']:[]),'executor.mjs','planning.mjs','agent.mjs']){
       const snapshot=readFileSync(join(dir,'source',file))
       assert.equal(createHash('sha256').update(snapshot).digest('hex'),manifest.hashes[file],file+' snapshot changed')
       // Git normalizes line endings on checkout. Check the saved bytes above before comparing source.

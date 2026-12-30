@@ -66,7 +66,7 @@ for(const dir of process.argv.slice(2)){
     sameSiteMemory:sum(r=>Number(!!r.memory && r.memory.sources.every(s=>s.id.split('-')[0]===r.id.split('-')[0]))),
     correct:sum(r=>Number(r.outcome==='success')),screens:rows.length}))
 }
-for(const [a,b] of [['planning','memory'],['memory','recovery'],['structured','guarded']]){
+for(const [a,b] of [['planning','memory'],['memory','recovery'],['structured','guarded'],['recovery','loop']]){
   const prior=runs.get(a),next=runs.get(b)
   if(!prior||!next)continue
   const changes=next.map((r,i)=>Number(r.outcome==='success')-Number(prior[i].outcome==='success'))

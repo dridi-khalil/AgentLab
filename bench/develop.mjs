@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {tasks,grade} from './tasks.mjs'
 import {openWorkspace,observe,receipts} from './site.mjs'
 import {config,requestFor,localModel,generate,readAction} from './agent.mjs'
+import {historyForTrial} from './loop.mjs'
 import {guardedClick} from './executor.mjs'
 import {readPanel} from './structured.mjs'
 import {planRequest,validPlan,actionRequest,rejected,stalled} from './planning.mjs'
@@ -13,9 +14,9 @@ import {build} from './build-bank.mjs'
 import {retrieve} from './memory.mjs'
 
 const variant=process.argv[2] ?? 'reactive'
-const planning=['planning','memory','recovery'].includes(variant)
-const withMemory=['memory','recovery'].includes(variant)
-const recovery=['recovery','guarded'].includes(variant)
+const planning=['planning','memory','recovery','loop'].includes(variant)
+const withMemory=['memory','recovery','loop'].includes(variant)
+const recovery=['recovery','guarded','loop'].includes(variant)
 if(!planning && !['reactive','structured','guarded'].includes(variant))throw Error('Unknown development variant')
 const dev=tasks.filter(t=>t.split==='development')
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -34,7 +35,7 @@ const folder='runs/development-'+Date.now()
 mkdirSync(folder,{recursive:true})
 const save=(file,data)=>writeFileSync(folder+'/'+file+'.json',JSON.stringify(data,null,2))
 const sources=['tasks.mjs','site.mjs','workspace.html','agent.mjs','develop.mjs','structured.mjs',
-  'executor.mjs','planning.mjs','memory.mjs','build-bank.mjs']
+  'executor.mjs','loop.mjs','planning.mjs','memory.mjs','build-bank.mjs']
 mkdirSync(folder+'/source')
 const hashes={}
 for(const file of sources){
@@ -47,6 +48,7 @@ console.log('Development only',variant,folder)
 
 async function trial(browser,task){
   const {id,goal}=task
+  const history=historyForTrial()
   let page,previous,retry
   const run={id,goal,steps:[],input:0,output:0,finished:false,blockedClicks:0,receipts:[],outcome:'interrupted'}
   const start=performance.now()
@@ -87,6 +89,10 @@ async function trial(browser,task){
         retry='The page did not change after '+run.steps.at(-1).action+'.'
         run.recovery=retry
       }
+      if(canRecover && variant==='loop' && !run.recovery){
+        retry=history.revisit(obs)
+        if(retry)run.recovery=retry
+      }
       const request=variant==='reactive'?requestFor(goal,obs,remaining):
         actionRequest(goal,obs,remaining,run.plan,run.memory,retry)
       const step={kind:retry?'retry':'action',request}
@@ -102,6 +108,7 @@ async function trial(browser,task){
         }
       }
       if(step.action==='Finish'){run.finished=true;break}
+      if(variant==='loop')history.remember(obs,step.action)
       previous=obs
       const reason=await guardedClick(page,step.action)
       if(reason){

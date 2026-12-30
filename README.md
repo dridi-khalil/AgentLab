@@ -4,9 +4,13 @@ Can a small local language model use past browser experiences to solve new tasks
 
 AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment store, studio booking form and operations dashboard. The browser cannot reach outside websites. A separate judge checks the saved record and whether the agent stopped.
 
-**Development results.** Planning plus retrieval and one retry completed 14 of 24 tasks in the latest experiment. Planning alone completed 11, and adding retrieval without a retry completed 10. The clearest remaining failure was studio booking. The best overall controller completed only two of eight bookings. The 36 held-out tasks remain reserved for a separate model evaluation.
+**Development results.** Planning plus retrieval and one retry completed 14 of 24 tasks in the five-controller comparison. Planning alone completed 11, and adding retrieval without a retry completed 10. The clearest remaining failure was studio booking. The best overall controller completed only two of eight bookings. The 36 held-out tasks remain reserved for a separate model evaluation.
 
 [Latest experiment and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md)
+
+## Can the agent escape a loop?
+
+In a follow-up experiment, the agent recognized a repeated booking page and submitted the wrong slot. Both controllers solved the same 14 of 24 development tasks. The loop controller spent 480 additional tokens across the batch. [Read the paired analysis](docs/loops.md) or [download the 48-trial dashboard](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/loop.html).
 
 ## Explore the 120 trials
 

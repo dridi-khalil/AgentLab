@@ -58,18 +58,18 @@ const results=files.map(dir=>{
 })
 const html=readFileSync(new URL('report.html',import.meta.url),'utf8')
 const name=process.env.AGENTLAB_REPORT??'comparison'
-assert.ok(['comparison','planning','workflow'].includes(name))
+assert.ok(['comparison','planning','workflow','loop'].includes(name))
 const output='runs/'+name+'.html'
 writeFileSync(output,html.replace('/*DATA*/',()=>JSON.stringify(results).replaceAll('<','\\u003c')))
 console.log(output)
-if(name==='workflow'){
+if(name==='workflow'||name==='loop'){
   const csv=['task,variant,outcome,calls,tokens,receipts,blocked_clicks,reselected_after_clear']
   for(const run of results){
-    assert.ok(['structured','planning','memory','recovery','guarded','reactive'].includes(run.name))
+    assert.ok(['structured','planning','memory','recovery','guarded','reactive','loop'].includes(run.name))
     for(const row of run.rows){
       csv.push([row.id,run.name,row.outcome,row.calls,row.tokens,row.receipts.length,row.blockedClicks,
         Number(row.repeatedSelection)].join(','))
     }
   }
-  writeFileSync('runs/workflow.csv',csv.join('\n')+'\n')
+  writeFileSync('runs/'+name+'.csv',csv.join('\n')+'\n')
 }

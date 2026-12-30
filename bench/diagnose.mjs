@@ -8,5 +8,7 @@ export function diagnose(run){
     const selection=actions[i-(actions[i-1]==='Review slot'?2:1)]
     if(selection===actions[i+1])repeatedSelection=true
   }
-  return {repeatedSelection,blockedClicks:run.blockedClicks??0}
+  const repeatedReview=actions.some((action,i)=>action==='Review slot' && i>=3 &&
+    actions[i-2]==='Review slot' && actions[i-1]===actions[i-3])
+  return {repeatedReview,repeatedSelection,blockedClicks:run.blockedClicks??0}
 }

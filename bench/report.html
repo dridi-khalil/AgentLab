@@ -30,7 +30,7 @@ footer{margin-top:24px;color:#9db0ca;font-size:14px}
 <p>Development tasks only. Success requires exactly one correct receipt and an explicit Finish.</p>
 <section></section><div id="paired" hidden></div>
 <nav><b>Action traces</b><select aria-label="Environment" id="environment"><option value="">All environments</option><option>shop</option><option>booking</option><option>dashboard</option></select>
-<select aria-label="Task filter" id="filter"><option value="">All outcomes</option><option value="changed">Changed outcomes</option><option value="memory">Memory changed success</option><option value="retry">Recovery triggered</option><option value="cycle">Reselected after Clear</option><option value="locked">Click blocked after receipt</option></select></nav>
+<select aria-label="Task filter" id="filter"><option value="">All outcomes</option><option value="changed">Changed outcomes</option><option value="memory">Memory changed success</option><option value="retry">Recovery triggered</option><option value="cycle">Reselected after Clear</option><option value="review">Repeated slot review</option><option value="locked">Click blocked after receipt</option></select></nav>
 <div id="rows"></div>
 <footer>Expand each task to inspect plans, retrieved examples and actions. Calls include planning and retries. Times include browser setup and model loading. Task filters affect the traces only. These runs reuse development tasks, so gains cannot be assumed to transfer to new tasks.</footer>
 </main>
@@ -40,7 +40,7 @@ const $=s=>document.querySelector(s)
 const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n}
 const success=r=>r.outcome==='success'
 const byName=name=>runs.find(r=>r.name===name)
-const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',guarded:'#ffa8ba'}
+const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',loop:'#75e9c5',guarded:'#ffa8ba'}
 $('#model').textContent=[runs[0].model,runs[0].protocol,'LOCAL'].filter(Boolean).join('  /  ')
 for(const run of runs){
   const card=node('article','')
@@ -69,14 +69,16 @@ for(const run of runs){
   }
   $('section').append(card)
 }
-const base=byName('planning'),mem=byName('memory')
+const pairedLoop=byName('loop') && byName('recovery')
+const base=byName(pairedLoop?'recovery':'planning'),mem=byName(pairedLoop?'loop':'memory')
+if(pairedLoop)$('option[value=memory]').textContent='Loop changed success'
 if(base && mem){
   const delta=mem.rows.map((r,i)=>Number(success(r))-Number(success(base.rows[i])))
   const count=n=>delta.filter(x=>x===n).length
   $('#paired').hidden=false
-  $('#paired').textContent='Memory vs. planning on the same tasks  ·  '+count(1)+' improved, '+count(-1)+' regressed, '+count(0)+' unchanged in pass/fail.'
+  $('#paired').textContent=(pairedLoop?'Loop vs. recovery':'Memory vs. planning')+' on the same tasks  ·  '+count(1)+' improved, '+count(-1)+' regressed, '+count(0)+' unchanged in pass/fail.'
 }else $('option[value=memory]').disabled=true
-if(!byName('recovery') && !byName('guarded'))$('option[value=retry]').disabled=true
+if(!byName('loop') && !byName('recovery') && !byName('guarded'))$('option[value=retry]').disabled=true
 function render(){
   $('#rows').replaceChildren()
   runs[0].rows.forEach((row,i)=>{
@@ -86,6 +88,7 @@ function render(){
     if(filter==='memory' && success(mem.rows[i])===success(base.rows[i]))return
     if(filter==='retry' && !runs.some(run=>run.rows[i].recovery))return
     if(filter==='cycle' && !runs.some(run=>run.rows[i].repeatedSelection))return
+    if(filter==='review' && !runs.some(run=>run.rows[i].repeatedReview))return
     if(filter==='locked' && !runs.some(run=>run.rows[i].blockedClicks))return
     const d=node('details',''),head=node('summary','')
     head.append(node('b',row.id))
@@ -101,6 +104,7 @@ function render(){
       trace.append(line)
       if(r.plan)trace.append(node('small','Plan · '+[r.plan.open,r.plan.target,r.plan.submit].join(' → ')))
       if(r.workflow)trace.append(node('small','Example · '+r.workflow+'  ('+r.sources.join(', ')+')'))
+      if(r.repeatedReview)trace.append(node('small','Reviewed the same slot again.'))
       if(r.recovery)trace.append(node('small','Retry · '+r.recovery))
       trace.append(node('code',r.actions.join(' → ')))
       if(r.repeatedSelection)trace.append(node('small','Selected the same record again after Clear.'))
