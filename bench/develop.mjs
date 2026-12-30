@@ -4,8 +4,9 @@ import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {tasks,grade} from './tasks.mjs'
-import {openWorkspace,observe,click,receipts} from './site.mjs'
+import {openWorkspace,observe,receipts} from './site.mjs'
 import {config,requestFor,localModel,generate,readAction} from './agent.mjs'
+import {guardedClick} from './executor.mjs'
 import {readPanel} from './structured.mjs'
 import {planRequest,validPlan,actionRequest,rejected,stalled} from './planning.mjs'
 import {build} from './build-bank.mjs'
@@ -33,7 +34,7 @@ const folder='runs/development-'+Date.now()
 mkdirSync(folder,{recursive:true})
 const save=(file,data)=>writeFileSync(folder+'/'+file+'.json',JSON.stringify(data,null,2))
 const sources=['tasks.mjs','site.mjs','workspace.html','agent.mjs','develop.mjs','structured.mjs',
-  'planning.mjs','memory.mjs','build-bank.mjs']
+  'executor.mjs','planning.mjs','memory.mjs','build-bank.mjs']
 mkdirSync(folder+'/source')
 const hashes={}
 for(const file of sources){
@@ -47,7 +48,7 @@ console.log('Development only',variant,folder)
 async function trial(browser,task){
   const {id,goal}=task
   let page,previous,retry
-  const run={id,goal,steps:[],input:0,output:0,finished:false,receipts:[],outcome:'interrupted'}
+  const run={id,goal,steps:[],input:0,output:0,finished:false,blockedClicks:0,receipts:[],outcome:'interrupted'}
   const start=performance.now()
   function timeLeft(){
     const ms=config.maxSeconds*1000-(performance.now()-start)
@@ -102,7 +103,11 @@ async function trial(browser,task){
       }
       if(step.action==='Finish'){run.finished=true;break}
       previous=obs
-      await click(page,step.action)
+      const reason=await guardedClick(page,step.action)
+      if(reason){
+        step.rejected=reason
+        run.blockedClicks++
+      }
       run.receipts=await receipts(page)
       if(run.receipts.length>1)break
     }
@@ -126,7 +131,7 @@ async function trial(browser,task){
 const browser=await chromium.launch({channel:'chrome'})
 const results=[]
 try {
-  save('manifest',{variant,config,digest,hashes,bankHash,chrome:browser.version(),
+  save('manifest',{protocol:'workflow-v2',variant,config,digest,hashes,bankHash,chrome:browser.version(),
     node:process.version,started:new Date().toISOString(),tasks:dev.map(t=>t.id),data:hash(JSON.stringify(dev))})
   for(const task of dev){
     const {steps,...stats}=await trial(browser,task)

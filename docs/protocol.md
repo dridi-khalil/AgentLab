@@ -1,6 +1,6 @@
 # AgentLab study plan
 
-**Status — development only.** The held-out model evaluation has not begun. The controllers have had a [development trial](planning.md). The held-out experiment requires a separate freeze.
+**Status — development only.** The held-out model evaluation has not begun. The controllers completed [an initial trial](planning.md) and [a second development comparison](workflow.md). The held-out experiment requires a separate freeze.
 
 ## Question and contrast
 
@@ -28,6 +28,8 @@ The practice laptop example is excluded from retrieval and scoring. Scripted UI 
 4. The retrieval agent with one opportunity to revise its next action after an observable stall or rejected action. A completed duplicate transaction is already a failure.
 5. Exploratory control added during development: the structured controller with the same retry rule and no planning or memory.
 
+In workflow-v2 all arms use a single-actor browser executor. Once a receipt appears it blocks further clicks. A blocked proposal consumes its call. The agent must still choose Finish. Count these blocks independently from explicit retry rejections. The model sees all the original actions and receives no score. This safeguard assumes synchronous receipts on a single local page.
+
 Keep model digest, action choices, page representation, message template outside the intervention, compute limits and scoring equal across variants. Include planning, retrieval context and recovery in token and call budgets. Do not provide the true answer or judge output during a task.
 
 ## Measurement
@@ -40,7 +42,7 @@ Report matched wins, losses, ties and percentage-point differences by task and d
 
 ## Before any held-out inference
 
-- Finish all four agents and test on development records only.
+- Keep the five development comparisons distinct from the primary retrieval contrast. Resolve the observed selection cycles and check repeatability on development tasks.
 - Lock a copy of the prompts, code revision, model digest, scoring rules, task hashes, retrieval bank, budget enforcement and randomized run order. Specify repeat count using development runtime.
 - Require a manifest check before execution. Isolate the scorer, reject memory writes and test for leakage. Validate crash recovery and duplicate-run prevention.
 - Save all trials and deviations. Keep evaluation traces out of subsequent development. A protocol change after viewing results needs a new, untouched evaluation set.

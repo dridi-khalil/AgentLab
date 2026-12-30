@@ -32,6 +32,8 @@ Runs used a fixed order (planning, memory, recovery, structured, then guarded). 
 
 ## Reproduce on the local machine
 
+This earlier experiment used revision 1677de2. For the current controller and dashboard use the [workflow experiment](workflow.md).
+
 Run the following from the repository root in PowerShell. A new source batch may produce different examples. The builder requires verified direct successful paths and refuses to overwrite an existing bank.
 
 ~~~powershell
@@ -50,6 +52,6 @@ Remove-Item Env:AGENTLAB_REPORT
 
 The audit checks each source snapshot and screenshot, model and data compatibility, retry counts and memory provenance in prompts. The report checks saved grades against the judge and reconciles token totals. Inspect the per-task traces before freezing anything.
 
-## Next step
+## Follow-up at the time of this run
 
 Test a common transaction rule across all arms that prevents a second submission after a receipt. Count prevented attempts as a separate safety outcome and keep early Finish visible. Verify repeated-run variability and lock the evaluation configuration before any held-out inference.

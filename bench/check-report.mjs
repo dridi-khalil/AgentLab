@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-const name=process.env.AGENTLAB_REPORT==='planning'?'planning':'comparison'
+const name=process.env.AGENTLAB_REPORT??'comparison'
+assert.ok(['comparison','planning','workflow'].includes(name))
 const browser=await chromium.launch({channel:'chrome'})
 try{
   const page=await browser.newPage({offline:true,viewport:{width:1280,height:880}})
@@ -16,6 +17,18 @@ try{
   await page.selectOption('#environment','booking')
   assert.equal(await page.locator('details').count(),8)
   await page.selectOption('#filter','changed')
+  if(name==='workflow'){
+    await page.selectOption('#environment','')
+    for(const [filter,keyword] of [['cycle','Selected the same'],['locked','Clicks prevented'],['retry','Retry ·']]){
+      await page.selectOption('#filter',filter)
+      if(await page.locator('details').count()){
+        await page.locator('summary').first().click()
+        assert.ok((await page.locator('details[open]').innerText()).includes(keyword))
+      }else assert.ok((await page.locator('#rows').innerText()).includes('No matching tasks'))
+    }
+    await page.selectOption('#filter','')
+    await page.locator('summary').first().click()
+  }
   if(name==='planning'){
     await page.selectOption('#environment','')
     await page.selectOption('#filter','memory')

@@ -2,15 +2,20 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-import {tasks} from './tasks.mjs'
+import {tasks,grade} from './tasks.mjs'
+import {locked} from './executor.mjs'
+import {diagnose} from './diagnose.mjs'
+import {readAction} from './agent.mjs'
 
 const dev=tasks.filter(t=>t.split==='development')
 const runs=new Map()
 let fingerprint=null
+assert.ok(process.argv.length>2,'Pass development directories to audit')
 for(const dir of process.argv.slice(2)){
   const read=id=>JSON.parse(readFileSync(join(dir,id+'.json'),'utf8'))
   const manifest=read('manifest')
-  const key=[manifest.data,manifest.config,manifest.chrome,manifest.digest]
+  const key=[manifest.protocol,manifest.data,manifest.config,manifest.chrome,manifest.digest,
+    manifest.protocol?manifest.hashes:null]
   fingerprint??=key
   assert.deepEqual(fingerprint,key)
   assert.deepEqual(manifest.tasks,dev.map(t=>t.id))
@@ -27,6 +32,22 @@ for(const dir of process.argv.slice(2)){
     assert.ok(contents.includes(r.id+'.png'))
     assert.ok(r.steps.length<=manifest.config.maxCalls)
     assert.ok(r.steps.filter(s=>s.kind==='retry').length<=1)
+    if(manifest.protocol==='workflow-v2'){
+      assert.ok(r.receipts.length<=1,'Multiple receipts for '+r.id)
+      const blocked=r.steps.filter(s=>s.rejected===locked)
+      assert.equal(r.blockedClicks,blocked.length)
+      if(blocked.length)assert.equal(r.receipts.length,1)
+      if(r.outcome!=='error'){
+        assert.equal(grade(dev[i],r.finished,r.receipts),r.outcome)
+        for(const s of r.steps){
+          if(s.kind==='plan')continue
+          assert.equal(readAction(JSON.parse(s.raw),s.request),s.action)
+        }
+        const stops=r.steps.filter(s=>s.action==='Finish' && !s.rejected)
+        assert.equal(stops.length,Number(r.finished))
+        if(r.finished)assert.equal(stops[0],r.steps.at(-1))
+      }
+    }
     if(r.plan)assert.equal(r.steps[0].kind,'plan')
     if(r.memory) {
       for(const s of r.steps) {
@@ -40,6 +61,9 @@ for(const dir of process.argv.slice(2)){
   const sum=fn=>rows.reduce((n,r)=>n+fn(r),0)
   console.log(manifest.variant,JSON.stringify({calls:sum(r=>r.steps.length),input:sum(r=>r.input),
     output:sum(r=>r.output),retries:sum(r=>r.steps.filter(s=>s.kind==='retry').length),
+    blockedClicks:sum(r=>r.blockedClicks??0),multiple:sum(r=>Number(r.receipts.length>1)),
+    reselections:sum(r=>Number(diagnose(r).repeatedSelection)),
+    sameSiteMemory:sum(r=>Number(!!r.memory && r.memory.sources.every(s=>s.id.split('-')[0]===r.id.split('-')[0]))),
     correct:sum(r=>Number(r.outcome==='success')),screens:rows.length}))
 }
 for(const [a,b] of [['planning','memory'],['memory','recovery'],['structured','guarded']]){

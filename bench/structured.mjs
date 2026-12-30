@@ -20,22 +20,24 @@ export async function readPanel(page){
 export function structuredRequest(goal, observation, remaining){
   const request=requestFor(goal,observation,remaining)
   const {panel,actions}=observation
+  const {active,options,controls,selection,receipts}=panel
+  const instruction=receipts.length
+    ? 'Activity shows a completed transaction. Choose Finish now.'
+    : controls.length
+      ? 'A row is selected. Use the selection controls to review or submit it. Clear only if incorrect.'
+      : options.length
+        ? 'Compare the displayed rows for the requested property. Choose the matching row BUTTON.'
+        : 'Open the group named in the goal by clicking its button.'
   request.messages=[
-    {role:'system',content:[
-      'Operate a website. Pick a single button based on the CURRENT state.',
-      'If Activity contains a completed transaction, choose Finish.',
-      'If a selection exists, use its controls to review or confirm it. Clear a wrong selection.',
-      'If options are visible and there is no selection, compare the rows and choose the best matching row button.',
-      'If no options are visible, open the requested group. Never reopen an active group.'
-    ].join('\n')},
+    {role:'system',content:'Operate a simulated website. Choose a single action. Finish ends the task and performs no transaction.'},
     {role:'user',content:[
       'Goal: '+goal,
+      'Active group: '+active,
+      ...options,
+      ...(controls.length?['Selected: '+selection,'Selection controls: '+JSON.stringify(controls)]:[]),
+      'Activity: '+JSON.stringify(receipts),
       'Available actions: '+JSON.stringify(actions),
-      'Active group: '+panel.active, ...panel.options,
-      'Selection: '+panel.selection,
-      'Selection controls: '+JSON.stringify(panel.controls),
-      'Activity: '+JSON.stringify(panel.receipts),
-      'Return the current page stage and the next action.'
+      'Next step: '+instruction
     ].join('\n')}
   ]
   request.format.properties={stage:{type:'string',enum:['browse','compare','review','complete']},

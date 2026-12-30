@@ -3,6 +3,7 @@ import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {tasks,grade} from './tasks.mjs'
+import {diagnose} from './diagnose.mjs'
 import {retrieve} from './memory.mjs'
 
 const files=process.argv.slice(2)
@@ -10,10 +11,13 @@ if(files.length<1) throw Error('Pass one or more complete development run direct
 const dev=tasks.filter(t=>t.split==='development')
 const hash=s=>createHash('sha256').update(s).digest('hex')
 let reference,bankReference
+const seen=new Set()
 const results=files.map(dir=>{
   const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'))
   const m=read('manifest')
-  const fingerprint=[m.config,m.digest,m.data,m.chrome,m.hashes['tasks.mjs'],m.hashes['workspace.html'],m.hashes['site.mjs']]
+  assert.ok(!seen.has(m.variant),'Duplicate variant')
+  seen.add(m.variant)
+  const fingerprint=[m.protocol,m.config,m.digest,m.data,m.chrome,m.hashes['tasks.mjs'],m.hashes['workspace.html'],m.hashes['site.mjs']]
   reference??=fingerprint
   assert.deepEqual(fingerprint,reference,'Incompatible benchmark inputs')
   assert.deepEqual(m.tasks,dev.map(t=>t.id),'Incomplete or non-development manifest')
@@ -41,7 +45,7 @@ const results=files.map(dir=>{
         }
       }
     }
-    return {id:t.id,domain:t.domain,goal:r.goal,outcome:r.outcome,ms:r.ms,tokens:r.input+r.output,
+    return {...diagnose(r),id:t.id,domain:t.domain,goal:r.goal,outcome:r.outcome,ms:r.ms,tokens:r.input+r.output,
       calls:r.steps.length,plan:r.plan,recovery:r.recovery,error:r.error,workflow:r.memory?.workflow,
       sources:r.memory?.sources.map(s=>s.id),receipts:r.receipts,
       actions:r.steps.filter(s=>s.kind!=='plan').map(s=>s.rejected?'Blocked ('+s.action+')':s.action??'Error')}
@@ -50,9 +54,22 @@ const results=files.map(dir=>{
   console.log(dir,m.variant,successes.length,rows.length,
     Object.fromEntries(['shop','booking','dashboard'].map(d=>[d,successes.filter(r=>r.domain===d).length])),
     Object.fromEntries([...new Set(rows.map(r=>r.outcome))].map(key=>[key,rows.filter(r=>r.outcome===key).length])))
-  return {name:m.variant,model:m.config.model,rows}
+  return {protocol:m.protocol,name:m.variant,model:m.config.model,rows}
 })
 const html=readFileSync(new URL('report.html',import.meta.url),'utf8')
-const output=process.env.AGENTLAB_REPORT==='planning'?'runs/planning.html':'runs/comparison.html'
+const name=process.env.AGENTLAB_REPORT??'comparison'
+assert.ok(['comparison','planning','workflow'].includes(name))
+const output='runs/'+name+'.html'
 writeFileSync(output,html.replace('/*DATA*/',()=>JSON.stringify(results).replaceAll('<','\\u003c')))
 console.log(output)
+if(name==='workflow'){
+  const csv=['task,variant,outcome,calls,tokens,receipts,blocked_clicks,reselected_after_clear']
+  for(const run of results){
+    assert.ok(['structured','planning','memory','recovery','guarded','reactive'].includes(run.name))
+    for(const row of run.rows){
+      csv.push([row.id,run.name,row.outcome,row.calls,row.tokens,row.receipts.length,row.blockedClicks,
+        Number(row.repeatedSelection)].join(','))
+    }
+  }
+  writeFileSync('runs/workflow.csv',csv.join('\n')+'\n')
+}

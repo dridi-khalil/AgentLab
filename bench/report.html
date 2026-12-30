@@ -30,7 +30,7 @@ footer{margin-top:24px;color:#9db0ca;font-size:14px}
 <p>Development tasks only. Success requires exactly one correct receipt and an explicit Finish.</p>
 <section></section><div id="paired" hidden></div>
 <nav><b>Action traces</b><select aria-label="Environment" id="environment"><option value="">All environments</option><option>shop</option><option>booking</option><option>dashboard</option></select>
-<select aria-label="Task filter" id="filter"><option value="">All outcomes</option><option value="changed">Changed outcomes</option><option value="memory">Memory changed success</option><option value="retry">Recovery triggered</option></select></nav>
+<select aria-label="Task filter" id="filter"><option value="">All outcomes</option><option value="changed">Changed outcomes</option><option value="memory">Memory changed success</option><option value="retry">Recovery triggered</option><option value="cycle">Reselected after Clear</option><option value="locked">Click blocked after receipt</option></select></nav>
 <div id="rows"></div>
 <footer>Expand each task to inspect plans, retrieved examples and actions. Calls include planning and retries. Times include browser setup and model loading. Task filters affect the traces only. These runs reuse development tasks, so gains cannot be assumed to transfer to new tasks.</footer>
 </main>
@@ -41,7 +41,7 @@ const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value
 const success=r=>r.outcome==='success'
 const byName=name=>runs.find(r=>r.name===name)
 const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',guarded:'#ffa8ba'}
-$('#model').textContent=runs[0].model+'  /  LOCAL'
+$('#model').textContent=[runs[0].model,runs[0].protocol,'LOCAL'].filter(Boolean).join('  /  ')
 for(const run of runs){
   const card=node('article','')
   card.style.setProperty('--accent',colors[run.name])
@@ -60,6 +60,13 @@ for(const run of runs){
   const avg=key=>run.rows.reduce((s,r)=>s+r[key],0)/run.rows.length
   const cost=node('small',avg('calls').toFixed(1)+' calls · '+Math.round(avg('tokens'))+' tokens per task')
   cost.className='cost';card.append(cost)
+  if(run.protocol){
+    const cycles=run.rows.filter(r=>r.repeatedSelection).length
+    const blocks=run.rows.reduce((n,r)=>n+r.blockedClicks,0)
+    const stats=node('small',cycles+' tasks with reselection · '+blocks+' blocked clicks')
+    stats.style.display='block'
+    card.append(stats)
+  }
   $('section').append(card)
 }
 const base=byName('planning'),mem=byName('memory')
@@ -78,6 +85,8 @@ function render(){
     if(filter==='changed' && runs.every(run=>run.rows[i].outcome===row.outcome))return
     if(filter==='memory' && success(mem.rows[i])===success(base.rows[i]))return
     if(filter==='retry' && !runs.some(run=>run.rows[i].recovery))return
+    if(filter==='cycle' && !runs.some(run=>run.rows[i].repeatedSelection))return
+    if(filter==='locked' && !runs.some(run=>run.rows[i].blockedClicks))return
     const d=node('details',''),head=node('summary','')
     head.append(node('b',row.id))
     d.append(head,node('p',row.goal))
@@ -94,6 +103,8 @@ function render(){
       if(r.workflow)trace.append(node('small','Example · '+r.workflow+'  ('+r.sources.join(', ')+')'))
       if(r.recovery)trace.append(node('small','Retry · '+r.recovery))
       trace.append(node('code',r.actions.join(' → ')))
+      if(r.repeatedSelection)trace.append(node('small','Selected the same record again after Clear.'))
+      if(r.blockedClicks)trace.append(node('small','Clicks prevented after the first receipt · '+r.blockedClicks))
       if(r.error)trace.append(node('small',r.error))
       d.append(trace)
     }
