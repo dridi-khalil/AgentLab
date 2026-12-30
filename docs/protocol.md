@@ -1,6 +1,6 @@
 # AgentLab study plan
 
-**Status — development only.** The held-out model evaluation has not begun. The controllers completed [an initial trial](planning.md) and [a second development comparison](workflow.md). The held-out experiment requires a separate freeze.
+**Status — development only.** The held-out model evaluation has not begun. The controllers completed [an initial trial](planning.md) and [a second development comparison](workflow.md). The [run-order preview](schedule.md) is ready. The held-out experiment requires a separate freeze.
 
 ## Question and contrast
 
@@ -42,7 +42,7 @@ Report matched wins, losses, ties and percentage-point differences by task and d
 
 ## Before any held-out inference
 
-- Keep the five development comparisons distinct from the primary retrieval contrast. Resolve the observed selection cycles and check repeatability on development tasks.
+- Keep exploratory verification separate from the primary retrieval contrast. The [reversed comparison](repeatability.md) reproduced the grades. Retain rejected actions and token counts to track order effects.
 - Lock a copy of the prompts, code revision, model digest, scoring rules, task hashes, retrieval bank, budget enforcement and randomized run order. Specify repeat count using development runtime.
 - Require a manifest check before execution. Isolate the scorer, reject memory writes and test for leakage. Validate crash recovery and duplicate-run prevention.
 - Save all trials and deviations. Keep evaluation traces out of subsequent development. A protocol change after viewing results needs a new, untouched evaluation set.
