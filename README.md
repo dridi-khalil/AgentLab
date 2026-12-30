@@ -8,6 +8,12 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 [Latest experiment and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md)
 
+## Explore the 120 trials
+
+![AgentLab results for five controllers across three browser environments](results/workflow.png)
+
+[Download the offline dashboard](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/workflow.html) and open the saved HTML in your browser to compare action sequences. The **Memory changed success** filter shows the five tasks where retrieval changed the outcome. The [trial data](results/workflow.csv) includes model calls, token counts and failure types.
+
 ## Run locally
 
 The tested setup uses Windows, PowerShell, Node 24, Chrome and an existing Ollama installation with qwen2.5:3b. No paid inference or API key is required. Install dependencies with npm ci. The scripts do not download a model or browser.
