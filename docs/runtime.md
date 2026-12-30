@@ -14,7 +14,7 @@ The coordinator validates the development bank against the saved successful trac
 
 Each trial claims its own directory before acting. The driver writes progress through a temporary file and publishes the result by renaming a populated directory. An existing claim prevents a second execution. The audit reconciles completed results with exported traces.
 
-After confirming worker exit, a coordinator can call journal(root,key).recover() to read a completed result or record an interrupted attempt as an error with its latest checkpoint. The recovery routine never clicks or invokes the model. Scores must retain these failures. The current development command starts a fresh batch for each invocation. A future held-out coordinator must bind claims to a single locked experiment and check the manifest before resuming.
+After confirming worker exit, a coordinator can call journal(root,key).recover() to read a completed result or record an interrupted attempt as an error with its latest checkpoint. The recovery routine never clicks or invokes the model. Scores must retain these failures. The current development command starts a fresh batch for each invocation. The [batch runner](runner.md) checks the manifest on resume and locks each batch to one local coordinator.
 
 ## Checks
 

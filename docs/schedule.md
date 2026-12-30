@@ -21,4 +21,4 @@ The first command rebuilds the bank in memory from successful development traces
 
 ## Remaining release checks
 
-The preview describes a proposed experiment. Before executing it, verify the running environment against the manifest, enforce the browser deadline, isolate grading, test bank immutability and crash recovery, then lock the runner revision and archive the manifest. See the [study protocol](protocol.md).
+The [batch runner](runner.md) validates the local environment, binds the schedule to a reviewed digest and retains interrupted claims. Complete preflight, review the archived candidate and record the release decision before executing the experiment. See the [study protocol](protocol.md).

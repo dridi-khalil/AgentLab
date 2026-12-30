@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Local browser agent experiments with isolated synthetic tasks",
   "scripts": {
-    "test": "node --test judge.test.mjs bench/agent.test.mjs bench/tasks.test.mjs bench/planning.test.mjs bench/schedule.test.mjs bench/runtime.test.mjs",
+    "test": "node --test judge.test.mjs bench/agent.test.mjs bench/tasks.test.mjs bench/planning.test.mjs bench/schedule.test.mjs bench/runtime.test.mjs bench/batch.test.mjs",
     "demo": "pwsh -NoProfile -File ./practice.ps1",
     "check:ui": "node bench/check-ui.mjs",
     "check:report": "node bench/check-report.mjs"

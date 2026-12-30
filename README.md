@@ -6,7 +6,7 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 **Development results.** Planning plus retrieval and one retry completed 14 of 24 tasks in the five-controller comparison. Planning alone completed 11, and adding retrieval without a retry completed 10. The clearest remaining failure was studio booking. The leading controller in that comparison completed only two of eight bookings. The 36 held-out tasks remain reserved for a separate model evaluation.
 
-[Five-controller comparison and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md) · [Evaluation schedule](docs/schedule.md)
+[Five-controller comparison and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md) · [Evaluation schedule](docs/schedule.md) · [Batch runner](docs/runner.md)
 
 ## Does a second look help?
 

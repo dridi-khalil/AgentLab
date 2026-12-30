@@ -1,4 +1,4 @@
-param([ValidateSet('practice','development')][string]$Mode='development',[ValidateSet('reactive','structured','planning','memory','recovery','guarded','loop','verify')][string[]]$Variant=@('reactive'),[string]$BankDir='')
+param([ValidateSet('practice','development','preflight','start','resume')][string]$Mode='development',[ValidateSet('reactive','structured','planning','memory','recovery','guarded','loop','verify')][string[]]$Variant=@('reactive'),[string]$BankDir='',[string]$Reference='',[string]$Digest='')
 $ErrorActionPreference='Stop'
 $originalHost=$env:OLLAMA_HOST
 $originalCloud=$env:OLLAMA_NO_CLOUD
@@ -23,6 +23,10 @@ try {
     if (!$ready -or $server.HasExited) {throw "Model server not ready. See $log"}
     if ($Mode -eq 'practice') {
         node demo.mjs
+    } elseif ($Mode -in @('preflight','start','resume')) {
+        if (!$BankDir -or !$Reference) {throw 'Supply BankDir and Reference'}
+        if ($Mode -ne 'preflight' -and !$Digest) {throw 'Supply the reviewed digest'}
+        node bench/runner.mjs "--$Mode" $BankDir $Reference $Digest
     } else {
         foreach ($v in $Variant) {
             node bench/develop.mjs $v $BankDir
