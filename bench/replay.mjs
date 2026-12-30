@@ -84,9 +84,12 @@ try{
   for(const dir of dirs){
     const read=id=>JSON.parse(readFileSync(join(dir,id+'.json'),'utf8'))
     const manifest=read('manifest')
-    assert.equal(manifest.protocol,'workflow-v2')
+    assert.ok(['workflow-v2','workflow-v3'].includes(manifest.protocol))
+    if(manifest.protocol==='workflow-v3'){
+      for(const file of ['actor.mjs','runtime.mjs'])assert.ok(manifest.hashes[file])
+    }
     assert.deepEqual(manifest.tasks,dev.map(t=>t.id))
-    for(const file of ['site.mjs','workspace.html','tasks.mjs','structured.mjs',...(manifest.hashes['verify.mjs']?['verify.mjs']:[]),...(manifest.hashes['loop.mjs']?['loop.mjs']:[]),'executor.mjs','planning.mjs','agent.mjs']){
+    for(const file of [...(manifest.protocol==='workflow-v3'?['actor.mjs','runtime.mjs']:[]),'site.mjs','workspace.html','tasks.mjs','structured.mjs',...(manifest.hashes['verify.mjs']?['verify.mjs']:[]),...(manifest.hashes['loop.mjs']?['loop.mjs']:[]),'executor.mjs','planning.mjs','agent.mjs']){
       const snapshot=readFileSync(join(dir,'source',file))
       assert.equal(createHash('sha256').update(snapshot).digest('hex'),manifest.hashes[file],file+' snapshot changed')
       // Git normalizes line endings on checkout. Check the saved bytes above before comparing source.

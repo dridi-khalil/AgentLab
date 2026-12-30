@@ -29,10 +29,15 @@ for(const dir of process.argv.slice(2)){
   const contents=readdirSync(dir)
   for(const [i,r] of rows.entries()){
     assert.equal(r.id,dev[i].id)
-    assert.ok(contents.includes(r.id+'.png'))
+    if(manifest.protocol==='workflow-v3'){
+      const {key,...final}=read('trials/'+r.id+'/completed/result')
+      assert.equal(key,r.id)
+      assert.deepEqual(final,r)
+    }
+    if(r.outcome!=='error' || manifest.protocol!=='workflow-v3')assert.ok(contents.includes(r.id+'.png'))
     assert.ok(r.steps.length<=manifest.config.maxCalls)
     assert.ok(r.steps.filter(s=>s.kind==='retry').length<=1)
-    if(manifest.protocol==='workflow-v2'){
+    if(['workflow-v2','workflow-v3'].includes(manifest.protocol)){
       assert.ok(r.receipts.length<=1,'Multiple receipts for '+r.id)
       const blocked=r.steps.filter(s=>s.rejected===locked)
       assert.equal(r.blockedClicks,blocked.length)
