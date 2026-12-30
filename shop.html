@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>AgentLab | Practice shop</title>
+<style>
+body{background:#101625;color:#eef3ff;font:18px system-ui;margin:8% auto;max-width:850px}
+small{letter-spacing:.17em;color:#76e4c9}section{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid #384055}
+button{background:#a9bcff;border:0;border-radius:8px;padding:12px 24px;font:600 16px system-ui}
+</style>
+<small>AGENTLAB / PRACTICE</small><h1>Laptops</h1>
+<section>Aster · 8 GB RAM · $490 <button>Add Aster</button></section>
+<section>Birch · 16 GB RAM · $740 <button>Add Birch</button></section>
+<section>Cedar · 32 GB RAM · $920 <button>Add Cedar</button></section>
+<h2>Cart</h2><ul id="cart"></ul>
+<script>
+for(const button of document.querySelectorAll('button')) button.onclick=()=>{
+ const item=document.createElement('li')
+ item.textContent=button.textContent.slice(4)
+ document.querySelector('#cart').append(item)
+}
+</script></html>

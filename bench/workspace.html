@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AgentLab · Local workspace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#172232;font:16px 'Segoe UI',sans-serif;--accent:#3044a8;--tint:#eef1ff}
+body.booking{--accent:#076857;--tint:#e5f7ed}
+body.dashboard{--accent:#794014;--tint:#fdf0e2}
+header{background:#152232;color:white;padding:20px 6%;display:flex;align-items:center;gap:14px}
+header strong{font-size:22px;letter-spacing:-.6px}
+header small{margin-left:auto;letter-spacing:2px;color:#c1cfe4}
+svg{color:#95e7cc}
+main{max-width:1150px;margin:46px auto;padding:0 28px}
+h1{font-size:38px;letter-spacing:-1.3px;margin:0 0 26px}
+nav{display:flex;align-items:center;gap:9px;margin-bottom:24px}
+nav b{margin-right:10px}
+section,aside{background:white;border:1px solid #dce3e9;border-radius:16px;padding:24px;box-shadow:0 4px 8px #10213704}
+.grid{display:grid;grid-template-columns:2fr 1fr;align-items:start;gap:22px}
+h2{font-size:19px;margin:0 0 16px}
+button{background:white;font:600 15px 'Segoe UI';cursor:pointer;border:1px solid #cdd5e1;padding:10px 16px;border-radius:9px;color:var(--accent)}
+button:not(.primary):not([aria-pressed=true]):hover{background:var(--tint)}
+button:focus-visible{outline:3px solid #2c86e2}
+button[aria-pressed=true],.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.primary:hover{filter:brightness(1.15)}
+article,.labels{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:8px;padding:13px 10px}
+article{border-top:1px solid #e0e6ef;font-variant-numeric:tabular-nums}
+article.active,#selection{background:var(--tint)}
+.labels{color:#536277;text-transform:uppercase;letter-spacing:1.4px;font-size:12px;font-weight:700}
+#selection{padding:14px;line-height:1.6;border-radius:9px}
+#controls{display:flex;gap:8px;flex-wrap:wrap}
+aside h2:nth-of-type(2){margin-top:28px}
+p,li{line-height:1.6}
+li{margin-bottom:12px}
+ol{padding-left:22px}
+code{font-size:15px;font-weight:600}
+.muted{color:#586679}
+@media(max-width:890px){.grid{grid-template-columns:1fr}nav{flex-wrap:wrap}section,aside{padding:14px}main{padding:0 12px}article,.labels{font-size:13px;padding:8px 0}button{padding:8px}}
+</style>
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V13l8-8v15zm10 0V13l8-8v15zm10 0V13l7-7v15z" fill="currentColor"/></svg><strong id="brand"></strong><small>AGENTLAB / SANDBOX</small></header>
+<main>
+<h1></h1>
+<nav></nav>
+<div class="grid">
+<section><h2 id="heading"></h2><div id="records"></div></section>
+<aside>
+<h2 id="summary"></h2>
+<p id="selection" aria-live="polite"></p>
+<div id="controls"></div>
+<h2>Activity</h2>
+<p class="muted" id="empty">No activity yet.</p>
+<ol id="receipts" aria-live="polite"></ol>
+</aside></div>
+</main>
+<script>
+const $ = selector => document.querySelector(selector)
+function element(tag, value) {
+  const el=document.createElement(tag)
+  el.textContent=value
+  return el
+}
+function button(text, handler) {
+  const el=element('button',text)
+  el.onclick=handler
+  return el
+}
+window.mount = d => {
+  document.body.className=d.domain
+  $('#brand').textContent=d.name
+  $('h1').textContent=d.title
+  $('#summary').textContent={shop:'Your cart',booking:'Reservation',dashboard:'Report draft'}[d.domain]
+  let group=null, selected=null, review=false
+  function render() {
+    $('nav').replaceChildren(element('b',d.group))
+    for (const g of d.groups) {
+      const tab=button(g,()=>{group=g;render()})
+      tab.setAttribute('aria-pressed',String(g===group))
+      $('nav').append(tab)
+    }
+    $('#heading').textContent=group || 'Browse available options'
+    const list=$('#records')
+    list.replaceChildren()
+    if (!group) {
+      list.append(element('p','Choose a '+d.group.toLowerCase()+' above to begin.'))
+    } else {
+      const labels=element('div','')
+      labels.className='labels'
+      for (const text of [d.item,d.x,d.y]) labels.append(element('span',text))
+      list.append(labels)
+      for(const row of d.rows.filter(r=>r.group===group)) {
+        const entry=element('article','')
+        if(row===selected) entry.className='active'
+        entry.append(element('b',row.id),element('span',row.x),element('span',row.y),
+          button(d.pick+' '+row.id,()=>{selected=row;review=false;render()}))
+        list.append(entry)
+      }
+    }
+    const controls=$('#controls')
+    controls.replaceChildren()
+    $('#selection').textContent=selected ? [selected.group,selected.id,selected.x,selected.y].join(' · ') : 'No selection'
+    if(!selected) return
+    const needsReview=d.domain==='booking' && !review
+    const confirm=button(needsReview?'Review slot':d.commit,()=>{
+      if(needsReview){review=true;render();return}
+      const receipt=element('li',d.receipt+' · '+selected.group+' · ')
+      receipt.append(element('code',selected.id))
+      $('#empty').hidden=true
+      $('#receipts').append(receipt)
+      selected=null
+      review=false
+      render()
+    })
+    confirm.className='primary'
+    controls.append(confirm,button('Clear',()=>{selected=null;review=false;render()}))
+  }
+  render()
+}
+</script>
+</html>
