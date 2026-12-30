@@ -1,0 +1,427 @@
+{
+  "summary": {
+    "digest": "d1931e1f98809c7d758879cb82992977217dd97ee9687805a6af22c02cb72d99",
+    "total": 432,
+    "correct": 107,
+    "errors": 0
+  },
+  "totals": [
+    {
+      "variant": "structured",
+      "trials": 72,
+      "correct": 7,
+      "rate_pct": 9.72,
+      "no-commit": 32,
+      "premature-finish": 22,
+      "wrong-record": 11,
+      "shop": 2,
+      "booking": 1,
+      "dashboard": 4,
+      "calls": 352,
+      "tokens": 97153,
+      "ms": 119362
+    },
+    {
+      "variant": "guarded",
+      "trials": 72,
+      "correct": 10,
+      "rate_pct": 13.89,
+      "no-commit": 33,
+      "premature-finish": 12,
+      "wrong-record": 17,
+      "shop": 2,
+      "booking": 2,
+      "dashboard": 6,
+      "calls": 414,
+      "tokens": 114231,
+      "ms": 143869
+    },
+    {
+      "variant": "planning",
+      "trials": 72,
+      "correct": 15,
+      "rate_pct": 20.83,
+      "no-commit": 9,
+      "premature-finish": 19,
+      "wrong-record": 29,
+      "shop": 5,
+      "booking": 0,
+      "dashboard": 10,
+      "calls": 340,
+      "tokens": 86922,
+      "ms": 113536
+    },
+    {
+      "variant": "memory",
+      "trials": 72,
+      "correct": 19,
+      "rate_pct": 26.39,
+      "no-commit": 14,
+      "premature-finish": 19,
+      "wrong-record": 20,
+      "shop": 1,
+      "booking": 6,
+      "dashboard": 12,
+      "calls": 359,
+      "tokens": 102181,
+      "ms": 116339
+    },
+    {
+      "variant": "recovery",
+      "trials": 72,
+      "correct": 24,
+      "rate_pct": 33.33,
+      "no-commit": 19,
+      "premature-finish": 2,
+      "wrong-record": 27,
+      "shop": 4,
+      "booking": 9,
+      "dashboard": 11,
+      "calls": 444,
+      "tokens": 129671,
+      "ms": 139773
+    },
+    {
+      "variant": "verify",
+      "trials": 72,
+      "correct": 32,
+      "rate_pct": 44.44,
+      "no-commit": 0,
+      "premature-finish": 2,
+      "wrong-record": 38,
+      "shop": 6,
+      "booking": 8,
+      "dashboard": 18,
+      "calls": 424,
+      "tokens": 105045,
+      "ms": 138928
+    }
+  ],
+  "contrasts": [
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "all",
+      "tasks": 36,
+      "wins": 5,
+      "losses": 3,
+      "ties": 28,
+      "delta_pp": 5.56
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "shop",
+      "tasks": 12,
+      "wins": 0,
+      "losses": 3,
+      "ties": 9,
+      "delta_pp": -16.67
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "booking",
+      "tasks": 12,
+      "wins": 4,
+      "losses": 0,
+      "ties": 8,
+      "delta_pp": 25
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "dashboard",
+      "tasks": 12,
+      "wins": 1,
+      "losses": 0,
+      "ties": 11,
+      "delta_pp": 8.33
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "omit-3",
+      "tasks": 24,
+      "wins": 5,
+      "losses": 2,
+      "ties": 17,
+      "delta_pp": 10.42
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "omit-4",
+      "tasks": 24,
+      "wins": 2,
+      "losses": 3,
+      "ties": 19,
+      "delta_pp": -2.08
+    },
+    {
+      "base": "planning",
+      "change": "memory",
+      "scope": "omit-5",
+      "tasks": 24,
+      "wins": 3,
+      "losses": 1,
+      "ties": 20,
+      "delta_pp": 8.33
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "all",
+      "tasks": 36,
+      "wins": 6,
+      "losses": 2,
+      "ties": 28,
+      "delta_pp": 11.11
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "shop",
+      "tasks": 12,
+      "wins": 2,
+      "losses": 1,
+      "ties": 9,
+      "delta_pp": 8.33
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "booking",
+      "tasks": 12,
+      "wins": 0,
+      "losses": 1,
+      "ties": 11,
+      "delta_pp": -4.17
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "dashboard",
+      "tasks": 12,
+      "wins": 4,
+      "losses": 0,
+      "ties": 8,
+      "delta_pp": 29.17
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "omit-3",
+      "tasks": 24,
+      "wins": 5,
+      "losses": 2,
+      "ties": 17,
+      "delta_pp": 12.5
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "omit-4",
+      "tasks": 24,
+      "wins": 3,
+      "losses": 1,
+      "ties": 20,
+      "delta_pp": 8.33
+    },
+    {
+      "base": "recovery",
+      "change": "verify",
+      "scope": "omit-5",
+      "tasks": 24,
+      "wins": 4,
+      "losses": 1,
+      "ties": 19,
+      "delta_pp": 12.5
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "all",
+      "tasks": 36,
+      "wins": 2,
+      "losses": 1,
+      "ties": 33,
+      "delta_pp": 4.17
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "shop",
+      "tasks": 12,
+      "wins": 0,
+      "losses": 0,
+      "ties": 12,
+      "delta_pp": 0
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "booking",
+      "tasks": 12,
+      "wins": 1,
+      "losses": 1,
+      "ties": 10,
+      "delta_pp": 4.17
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "dashboard",
+      "tasks": 12,
+      "wins": 1,
+      "losses": 0,
+      "ties": 11,
+      "delta_pp": 8.33
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "omit-3",
+      "tasks": 24,
+      "wins": 1,
+      "losses": 1,
+      "ties": 22,
+      "delta_pp": 2.08
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "omit-4",
+      "tasks": 24,
+      "wins": 2,
+      "losses": 1,
+      "ties": 21,
+      "delta_pp": 6.25
+    },
+    {
+      "base": "structured",
+      "change": "guarded",
+      "scope": "omit-5",
+      "tasks": 24,
+      "wins": 1,
+      "losses": 0,
+      "ties": 23,
+      "delta_pp": 4.17
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "all",
+      "tasks": 36,
+      "wins": 4,
+      "losses": 1,
+      "ties": 31,
+      "delta_pp": 6.94
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "shop",
+      "tasks": 12,
+      "wins": 2,
+      "losses": 0,
+      "ties": 10,
+      "delta_pp": 12.5
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "booking",
+      "tasks": 12,
+      "wins": 2,
+      "losses": 0,
+      "ties": 10,
+      "delta_pp": 12.5
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "dashboard",
+      "tasks": 12,
+      "wins": 0,
+      "losses": 1,
+      "ties": 11,
+      "delta_pp": -4.17
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "omit-3",
+      "tasks": 24,
+      "wins": 2,
+      "losses": 1,
+      "ties": 21,
+      "delta_pp": 4.17
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "omit-4",
+      "tasks": 24,
+      "wins": 4,
+      "losses": 0,
+      "ties": 20,
+      "delta_pp": 12.5
+    },
+    {
+      "base": "memory",
+      "change": "recovery",
+      "scope": "omit-5",
+      "tasks": 24,
+      "wins": 2,
+      "losses": 1,
+      "ties": 21,
+      "delta_pp": 4.17
+    }
+  ],
+  "stability": [
+    {
+      "variant": "structured",
+      "pass1": 4,
+      "pass2": 3,
+      "same_grade": 34,
+      "same_success": 35
+    },
+    {
+      "variant": "guarded",
+      "pass1": 5,
+      "pass2": 5,
+      "same_grade": 34,
+      "same_success": 36
+    },
+    {
+      "variant": "planning",
+      "pass1": 8,
+      "pass2": 7,
+      "same_grade": 30,
+      "same_success": 35
+    },
+    {
+      "variant": "memory",
+      "pass1": 10,
+      "pass2": 9,
+      "same_grade": 32,
+      "same_success": 33
+    },
+    {
+      "variant": "recovery",
+      "pass1": 13,
+      "pass2": 11,
+      "same_grade": 34,
+      "same_success": 34
+    },
+    {
+      "variant": "verify",
+      "pass1": 16,
+      "pass2": 16,
+      "same_grade": 36,
+      "same_success": 36
+    }
+  ],
+  "issues": []
+}

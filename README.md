@@ -4,9 +4,38 @@ Can a small local language model use past browser experiences to solve new tasks
 
 AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment store, studio booking form and operations dashboard. The browser cannot reach outside websites. A separate judge checks the saved record and whether the agent stopped.
 
-**Development results.** Planning plus retrieval and one retry completed 14 of 24 tasks in the five-controller comparison. Planning alone completed 11, and adding retrieval without a retry completed 10. The clearest remaining failure was studio booking. The leading controller in that comparison completed only two of eight bookings. The 36 held-out tasks remain reserved for a separate model evaluation.
+**Retrieval helped with studio bookings and hurt store orders.** In the held-out evaluation, a local Qwen 2.5 3B planner completed 19 of 72 attempts (26.4%) with a retrieved workflow and 15 of 72 (20.8%) without one. Memory gained six bookings and two reports but lost four store orders, for a net gain of **5.56 percentage points**.
 
-[Five-controller comparison and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md) · [Evaluation schedule](docs/schedule.md) · [Batch runner](docs/runner.md)
+[Download the complete experiment](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/AgentLab-held-out-v1.zip) · [Browse the 432 trials](results/held-out-v1/trials.csv) · [Read the paired analysis](results/held-out-v1/README.md) · [Inspect the runner](bench/runner.mjs)
+
+## Held-out results
+
+We ran six controllers on 36 new tasks, twice each. Each task combined a constraint with an objective, such as finding the earliest studio slot lasting at least 45 minutes. The second pass reversed controller order. Success required one correct receipt followed by an explicit Finish.
+
+| Controller | Completed | Rate | Store / 24 | Studio / 24 | Reports / 24 | Wrong record |
+|---|---:|---:|---:|---:|---:|---:|
+| Verify | 32/72 | 44.4% | 6 | 8 | 18 | 38 |
+| Recovery | 24/72 | 33.3% | 4 | 9 | 11 | 27 |
+| Memory | 19/72 | 26.4% | 1 | 6 | 12 | 20 |
+| Planning | 15/72 | 20.8% | 5 | 0 | 10 | 29 |
+| Guarded | 10/72 | 13.9% | 2 | 2 | 6 | 17 |
+| Structured | 7/72 | 9.7% | 2 | 1 | 4 | 11 |
+
+**Planning versus Memory** was the primary comparison. Averaging the two passes within each task gave Memory five wins, three losses and 28 ties. When we excluded the task family that maximizes one property subject to a cap on another, Memory fell 2.08 points behind Planning. The advantage depends on the mix of tasks. [See the sensitivity analysis](results/held-out-v1/contrasts.csv).
+
+**Verify** had the highest completion rate in the exploratory comparison. It checked the group and row before submission. It also submitted 38 wrong records, compared with 27 for Recovery. The [failure breakdown](results/held-out-v1/controllers.csv) shows why completion and wrong submissions deserve separate attention.
+
+![Held-out dashboard showing the primary comparison and results by controller](results/held-out-v1/report.png)
+
+All 432 trials finished with zero technical errors. All 432 browser replays matched the saved decisions and grades. To explore them, extract the [evidence ZIP](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/AgentLab-held-out-v1.zip) and open **runs/held-out-v1/index.html**. Filter by site, controller or outcome and expand a trial to see its actions, saved model responses and screenshot. The archive includes the pinned runner, retrieval bank, scoring evidence and replay scripts.
+
+[Pre-run study protocol](docs/protocol.md) · [Experiment manifest](results/held-out-v1/manifest.json) · [Runner instructions](docs/runner.md) · [Replay and checksum instructions](results/held-out-v1/README.md)
+
+## Development experiments
+
+The 24 development tasks used simpler goals. They informed controller design and supplied the successful examples for retrieval. The held-out evaluation used 36 different goals with constraints on the same sites.
+
+[Early browser trials](docs/development.md) · [Planning and retrieval](docs/planning.md) · [Controller comparison](docs/workflow.md) · [Runtime checks](docs/runtime.md)
 
 ## Does a second look help?
 
@@ -18,7 +47,7 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 In a follow-up experiment, the agent recognized a repeated booking page and submitted the wrong slot. Both controllers solved the same 14 of 24 development tasks. The loop controller spent 480 additional tokens across the batch. [Read the paired analysis](docs/loops.md) or [download the 48-trial dashboard](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/loop.html).
 
-## Explore the 120 trials
+## Explore the 120 development trials
 
 ![AgentLab results for five controllers across three browser environments](results/workflow.png)
 
@@ -53,4 +82,4 @@ The offline report shows both action sequences. Expand a task to see where the c
 
 ## Scope
 
-See [the workflow experiment](docs/workflow.md) for five-way reproduction and auditing instructions. The development set contains 24 tasks across six domain-specific templates. The held-out set contains 36 tasks with additional constraints. All use familiar controls. Planning, text retrieval and one retry are implemented. A locked evaluation remains future work. No conclusions about improved learning or performance on real websites are warranted.
+This evaluation used one local model, three synthetic sites and three constraint patterns. The two passes repeated the same 36 tasks. They measure consistency within those tasks. Performance on unfamiliar interfaces and real transactions remains an open question. Now that the goals and traces are public, future controller changes need a fresh evaluation set.

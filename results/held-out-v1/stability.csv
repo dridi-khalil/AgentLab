@@ -1,0 +1,7 @@
+variant,pass1,pass2,same_grade,same_success
+"structured","4","3","34","35"
+"guarded","5","5","34","36"
+"planning","8","7","30","35"
+"memory","10","9","32","33"
+"recovery","13","11","34","34"
+"verify","16","16","36","36"
