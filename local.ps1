@@ -1,4 +1,4 @@
-param([ValidateSet('practice','development')][string]$Mode='development',[ValidateSet('reactive','structured')][string]$Variant='reactive')
+param([ValidateSet('practice','development')][string]$Mode='development',[ValidateSet('reactive','structured','planning','memory','recovery','guarded')][string[]]$Variant=@('reactive'),[string]$BankDir='')
 $ErrorActionPreference='Stop'
 $originalHost=$env:OLLAMA_HOST
 $originalCloud=$env:OLLAMA_NO_CLOUD
@@ -21,7 +21,14 @@ try {
         } catch {continue}
     }
     if (!$ready -or $server.HasExited) {throw "Model server not ready. See $log"}
-    if ($Mode -eq 'practice') {node demo.mjs} else {node bench/develop.mjs $Variant}
+    if ($Mode -eq 'practice') {
+        node demo.mjs
+    } else {
+        foreach ($v in $Variant) {
+            node bench/develop.mjs $v $BankDir
+            if ($LASTEXITCODE) {throw "Failed $v. See $log"}
+        }
+    }
     if ($LASTEXITCODE) {throw "Run failed. See runs and $log"}
 } finally {
     if ($server -and !$server.HasExited) {Stop-Process -Id $server.Id -ErrorAction SilentlyContinue}

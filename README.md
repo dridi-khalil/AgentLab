@@ -4,9 +4,9 @@ Can a small local language model use past browser experiences to solve new tasks
 
 AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment store, studio booking form and operations dashboard. The browser cannot reach outside websites. A separate judge checks the saved record and whether the agent stopped.
 
-**Development milestone.** Two controllers run locally. The structured controller completed 12 of 24 development tasks. The raw-text controller completed none. Both operate without memory. The 36 held-out tasks have only undergone deterministic interface checks.
+**Development milestone.** Six controllers run locally. A structured controller with one retry completed 13 of 24 development tasks. Retrieval changed the planning result from 4 to 5 successes. These exploratory data do not establish that memory helps. The 36 held-out tasks have only undergone deterministic interface checks.
 
-[Development review](docs/development.md) · [Research protocol](docs/protocol.md)
+[Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md)
 
 ## Run locally
 
@@ -37,4 +37,4 @@ The offline report shows both action sequences. Expand a task to see where the c
 
 ## Scope
 
-The development set contains 24 tasks across six domain-specific templates. The held-out set contains 36 tasks with additional constraints. All use familiar controls. Planning, memory retrieval, recovery and the locked evaluation remain future work. No conclusions about improved learning or performance on real websites are warranted.
+See [the controller comparison](docs/planning.md) for five-way reproduction and auditing instructions. The development set contains 24 tasks across six domain-specific templates. The held-out set contains 36 tasks with additional constraints. All use familiar controls. Planning, text retrieval and one retry are implemented. A locked evaluation remains future work. No conclusions about improved learning or performance on real websites are warranted.

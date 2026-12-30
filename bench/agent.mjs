@@ -25,7 +25,7 @@ export function requestFor(goal, observation, remaining) {
   }
 }
 
-export async function decide(step, remainingMs) {
+export async function generate(step, remainingMs) {
   const start=performance.now()
   const response=await fetch(api+'chat',{method:'POST',redirect:'error',
     headers:{'Content-Type':'application/json'},body:JSON.stringify(step.request),
@@ -35,8 +35,12 @@ export async function decide(step, remainingMs) {
   Object.assign(step,{ms:Math.round(performance.now()-start),raw:data.message?.content,
     inputTokens:data.prompt_eval_count,outputTokens:data.eval_count,stop:data.done_reason})
   if(!Number.isInteger(step.inputTokens)||!Number.isInteger(step.outputTokens)) throw Error('Missing token counts')
-  const parsed=JSON.parse(step.raw)
-  if(!step.request.format.properties.action.enum.includes(parsed.action)) throw Error('Unknown action')
-  step.action=parsed.action
-  return step.action
+  return JSON.parse(step.raw)
+}
+
+export function readAction(parsed,request) {
+  if(!request.format.properties.action.enum.includes(parsed.action)) throw Error('Unknown action')
+  if(request.format.required.includes('stage') && !request.format.properties.stage.enum.includes(parsed.stage))
+    throw Error('Invalid stage')
+  return parsed.action
 }

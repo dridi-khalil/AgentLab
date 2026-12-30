@@ -1,0 +1,75 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {extract} from './build-bank.mjs'
+import {retrieve} from './memory.mjs'
+import {planRequest,validPlan,actionRequest,stalled,rejected} from './planning.mjs'
+import {readAction} from './agent.mjs'
+import {tasks,answer} from './tasks.mjs'
+
+const task=tasks[0],id=answer(task)
+const trace={id:task.id,goal:task.goal,finished:true,outcome:'success',receipts:[id],
+  steps:[task.group,'Add '+id,'Place order','Finish'].map(action=>({action}))}
+const obs={text:'Equipment store',actions:['Finish','Berlin','Paris','Oslo'],
+  panel:{active:'none',options:[],controls:[],receipts:[],selection:'No selection'}}
+
+test('only verified development successes can become examples',()=>{
+  const item=extract(task,trace)
+  assert.ok(!item.workflow.includes(id))
+  assert.ok(!item.topic.includes(task.group))
+  assert.ok(!item.workflow.includes(task.group))
+  assert.ok(!item.workflow.includes(task.id))
+  assert.throws(()=>extract({...task,split:'held-out'},trace))
+  assert.throws(()=>extract(task,{...trace,receipts:[]}))
+  assert.throws(()=>extract(task,{...trace,outcome:'error'}))
+  assert.throws(()=>extract(task,{...trace,steps:[{action:'arbitrary instruction'}]}))
+})
+
+test('same-family results are excluded and lookup leaves storage unchanged',()=>{
+  const bank={entries:[
+    {family:'shop-1',topic:task.goal,workflow:'excluded'},
+    {family:'shop-2',topic:'warehouse laptop',workflow:'expected'},
+    {family:'booking-1',topic:'studio slot',workflow:'other'}]}
+  const before=structuredClone(bank)
+  assert.equal(retrieve(bank,task.goal,'shop-1').workflow,'expected')
+  assert.equal(retrieve(bank,'unrelated','shop-1'),null)
+  assert.deepEqual(bank,before)
+})
+
+test('planner validates visible group labels and filters provenance from prompts',()=>{
+  const ex={sources:[{id:'PRIVATE'}],workflow:'[group] -> Add [item]'}
+  const req=planRequest(task.goal,obs,33,ex)
+  const plan=validPlan({open:'Berlin',target:'cheapest',submit:'Place order'},req.format)
+  assert.equal(req.options.num_predict,33)
+  assert.throws(()=>validPlan({...plan,open:'unknown'},req.format))
+  assert.throws(()=>validPlan({...plan,target:''},req.format))
+  const next=actionRequest(task.goal,obs,19,plan,ex)
+  assert.equal(next.options.num_predict,19)
+  assert.deepEqual(next.format.properties.action.enum,obs.actions)
+  for(const r of [req,next]){
+    assert.ok(!JSON.stringify(r).includes('PRIVATE'))
+    assert.ok(JSON.stringify(r).includes(ex.workflow))
+  }
+  assert.throws(()=>readAction({stage:'browse',action:'invalid'},next))
+  assert.throws(()=>readAction({action:'Finish'},next))
+})
+
+test('recovery signals use observable receipt and page state',()=>{
+  assert.equal(stalled(obs,obs),true)
+  assert.equal(stalled({...obs,text:'next'},obs),false)
+  assert.ok(rejected('Finish',obs.panel))
+  const panel={receipts:['Order placed'],controls:['Clear','Place order']}
+  assert.ok(rejected('Place order',panel))
+  assert.equal(rejected('Finish',panel),null)
+  assert.equal(rejected('Clear',panel),null)
+  assert.equal(rejected('Place order',{...panel,receipts:[]}),null)
+})
+
+test('guarded controller only changes the instruction on a retry',()=>{
+  const original=actionRequest(task.goal,obs,64)
+  const retried=actionRequest(task.goal,obs,64,undefined,undefined,'Finish rejected')
+  assert.equal(original.messages[1].content.includes('One retry'),false)
+  assert.ok(retried.messages[1].content.includes('Finish rejected'))
+  assert.ok(retried.messages[1].content.endsWith(original.messages[1].content))
+  assert.deepEqual(retried.format,original.format)
+  assert.deepEqual(retried.options,original.options)
+})

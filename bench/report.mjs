@@ -1,12 +1,15 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {tasks,grade} from './tasks.mjs'
+import {retrieve} from './memory.mjs'
 
 const files=process.argv.slice(2)
 if(files.length<1) throw Error('Pass one or more complete development run directories')
 const dev=tasks.filter(t=>t.split==='development')
-let reference
+const hash=s=>createHash('sha256').update(s).digest('hex')
+let reference,bankReference
 const results=files.map(dir=>{
   const read=name=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'))
   const m=read('manifest')
@@ -14,13 +17,34 @@ const results=files.map(dir=>{
   reference??=fingerprint
   assert.deepEqual(fingerprint,reference,'Incompatible benchmark inputs')
   assert.deepEqual(m.tasks,dev.map(t=>t.id),'Incomplete or non-development manifest')
+  assert.equal(m.data,hash(JSON.stringify(dev)))
+  const bank=m.bankHash?read('bank'):null
+  if(bank){
+    bankReference??=m.bankHash
+    assert.equal(bankReference,m.bankHash,'Mismatched banks')
+    assert.equal(hash(JSON.stringify(bank,null,2)),m.bankHash)
+  }
   const rows=dev.map(t=>{
     const r=read(t.id)
     assert.equal(r.id,t.id)
     assert.equal(r.goal,t.goal)
-    if(r.outcome!=='error') assert.equal(grade(t,r.finished,r.receipts),r.outcome)
+    assert.ok(r.steps.length<=m.config.maxCalls)
+    if(r.outcome!=='error'){
+      assert.equal(grade(t,r.finished,r.receipts),r.outcome)
+      assert.equal(r.input,r.steps.reduce((n,s)=>n+s.inputTokens,0))
+      assert.equal(r.output,r.steps.reduce((n,s)=>n+s.outputTokens,0))
+      assert.ok(r.input<=m.config.maxInput && r.output<=m.config.maxGenerated)
+      if(bank){
+        assert.deepEqual(r.memory,retrieve(bank,t.goal,t.domain+'-'+(t.template+1)))
+        for(const source of r.memory?.sources??[]){
+          assert.ok(dev.some(other=>other.id===source.id && (other.domain!==t.domain||other.template!==t.template)))
+        }
+      }
+    }
     return {id:t.id,domain:t.domain,goal:r.goal,outcome:r.outcome,ms:r.ms,tokens:r.input+r.output,
-      steps:r.steps.map(s=>s.action??'Error'),receipts:r.receipts}
+      calls:r.steps.length,plan:r.plan,recovery:r.recovery,error:r.error,workflow:r.memory?.workflow,
+      sources:r.memory?.sources.map(s=>s.id),receipts:r.receipts,
+      actions:r.steps.filter(s=>s.kind!=='plan').map(s=>s.rejected?'Blocked ('+s.action+')':s.action??'Error')}
   })
   const successes=rows.filter(r=>r.outcome==='success')
   console.log(dir,m.variant,successes.length,rows.length,
@@ -29,4 +53,6 @@ const results=files.map(dir=>{
   return {name:m.variant,model:m.config.model,rows}
 })
 const html=readFileSync(new URL('report.html',import.meta.url),'utf8')
-writeFileSync('runs/comparison.html',html.replace('/*DATA*/',()=>JSON.stringify(results).replaceAll('<','\\u003c')))
+const output=process.env.AGENTLAB_REPORT==='planning'?'runs/planning.html':'runs/comparison.html'
+writeFileSync(output,html.replace('/*DATA*/',()=>JSON.stringify(results).replaceAll('<','\\u003c')))
+console.log(output)

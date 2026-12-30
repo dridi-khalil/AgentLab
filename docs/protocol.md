@@ -1,6 +1,6 @@
 # AgentLab study plan
 
-**Status — development only.** The held-out model evaluation has not begun. The experiment below requires a separate freeze after implementing the comparison agents.
+**Status — development only.** The held-out model evaluation has not begun. The controllers have had a [development trial](planning.md). The held-out experiment requires a separate freeze.
 
 ## Question and contrast
 
@@ -25,7 +25,8 @@ The practice laptop example is excluded from retrieval and scoring. Scripted UI 
 1. Structured reactive controller with no cross-task state.
 2. The same observations and controller with an explicit short action plan.
 3. Planning plus a fixed read-only bank of successful development examples. Strip record IDs and values that identify a fixture, store the provenance of each example and log retrieved IDs. Use the same bank for the entire evaluation.
-4. The retrieval agent with one opportunity to revise its plan after an observable stall or rejected action. A completed duplicate transaction is already a failure.
+4. The retrieval agent with one opportunity to revise its next action after an observable stall or rejected action. A completed duplicate transaction is already a failure.
+5. Exploratory control added during development: the structured controller with the same retry rule and no planning or memory.
 
 Keep model digest, action choices, page representation, message template outside the intervention, compute limits and scoring equal across variants. Include planning, retrieval context and recovery in token and call budgets. Do not provide the true answer or judge output during a task.
 
@@ -33,7 +34,7 @@ Keep model digest, action choices, page representation, message template outside
 
 Exact success requires exactly one receipt for the correct record and a model-issued Finish. Wrong records, duplicates, premature completion, missing completion and timeouts fail. Terminate after a duplicate. Keep technical failures in the denominator and record the error. Stop the batch after three consecutive technical failures and investigate before resuming. Never replace a completed trial with a better run.
 
-Current development settings use local Qwen 2.5 3B, seed 42, temperature zero, 4,096 context tokens, at most eight calls, 64 output tokens per call, 512 generated tokens and 8,192 input tokens per trial. The development runner checks cumulative input after each response and uses a 120-second inference deadline per task. Browser cleanup and screenshots are outside the recorded task time. Before freezing, enforce the wall-time limit through the last browser operation and verify token accounting across all models of operation.
+Current development settings use local Qwen 2.5 3B, seed 42, temperature zero, 4,096 context tokens, at most eight calls, 64 output tokens per call, 512 generated tokens and 8,192 input tokens per trial. The development runner checks cumulative input after each response and uses a 120-second inference deadline per task. Browser cleanup and screenshots are outside the recorded task time. Before freezing, enforce the wall-time limit by cancelling overdue browser operations. The current driver checks the deadline at scoring and rejects late results. Verify token accounting across all variants.
 
 Report matched wins, losses, ties and percentage-point differences by task and domain. Log elapsed time, calls, input/output tokens, and failure type. Summarize repeated trials within each task before comparing variants. Use a sensitivity analysis leaving out each held-out template family. There are only three independent constraint patterns reused across domains. Avoid significance or broad generalization claims.
 

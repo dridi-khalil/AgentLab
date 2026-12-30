@@ -1,43 +1,54 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgentLab · Run comparison</title>
+<title>AgentLab · Paired runs</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a1220;color:#f4f7ff;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
-main{width:min(1130px,92%);margin:42px auto}header{display:flex;align-items:center;gap:12px;letter-spacing:2px;font-weight:700}
-header span{margin-left:auto;letter-spacing:0;color:#b0c0df;font-size:14px}
-svg{width:32px;height:32px}h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.04em;line-height:1.1;margin:44px 0 10px}
-p{color:#adbed6;margin:0 0 24px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
-article,details{background:#111e33;border:1px solid #273951;border-radius:14px;padding:20px 24px}article{border-top:3px solid var(--accent)}
-h2{font-size:18px;letter-spacing:-.01em;margin:0 0 12px;text-transform:capitalize}strong{font-size:40px;line-height:1.1}
-small{font-size:14px;color:#afbdd2}article small{margin-left:12px}.row{display:grid;grid-template-columns:105px 1fr 44px;gap:10px;align-items:center;margin:13px 0 0;text-transform:capitalize;font-size:15px}
-.bar{height:9px;border-radius:8px;background:#243551;overflow:hidden}.bar i{height:100%;display:block;background:var(--accent)}
-nav,summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav{margin:30px 0 15px}nav b{margin-right:auto;font-size:21px}
-select{font:inherit;color:inherit;background:#16243b;border:1px solid #344961;border-radius:8px;padding:7px 12px}
-details{margin:8px 0;padding:12px 18px}summary{cursor:pointer}summary:before{content:'+';color:#93bcff;font-size:20px}details[open] summary:before{content:'−'}
-summary b{margin-right:auto}em{font-size:14px;font-style:normal;color:#ffca93;background:#362c2a;border-radius:8px;padding:4px 10px}
-em.good{color:#6ff2ca;background:#123a35}details p{margin:16px 0 10px;color:#e8eef8}code{display:block;line-height:2;color:#d5deee;margin:6px 0;overflow-wrap:anywhere}
-footer{margin-top:28px;color:#93a5c1;font-size:14px}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eff4ff;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+main{width:min(1200px,94%);margin:34px auto}header,nav,summary,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{letter-spacing:2px;font-weight:700}header small{margin-left:auto;letter-spacing:0}
+svg{width:30px;height:30px}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;line-height:1.1;margin:36px 0 11px}
+p{color:#b4c5df;margin:0 0 22px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(211px,100%),1fr));gap:14px}
+article,details{background:#121f33;border:1px solid #2b3b56;border-radius:13px;padding:18px}article{border-top:3px solid var(--accent)}
+h2{font-size:18px;margin:0 0 8px;color:var(--accent);text-transform:capitalize}strong{font-size:36px;line-height:1.1}
+small{font-size:14px;color:#adbfdb}.line small{margin-left:auto}article .line{flex-wrap:nowrap;gap:6px}article .line strong{font-size:30px}article .line small{font-size:13px}
+.row{display:grid;grid-template-columns:86px 1fr 36px;gap:6px;align-items:center;margin:12px 0 0;text-transform:capitalize;font-size:14px}
+.bar{height:7px;border-radius:8px;background:#2b3b56;overflow:hidden}.bar i{height:100%;display:block;background:var(--accent)}
+.cost{margin-top:18px;display:block;border-top:1px solid #30415b;padding-top:12px}
+nav{margin:29px 0 15px}nav b{margin-right:auto;font-size:21px}
+select{font:inherit;color:inherit;background:#16243b;border:1px solid #344961;border-radius:8px;padding:7px 12px;max-width:100%}
+details{margin:8px 0;padding:12px 16px}summary{cursor:pointer}summary:before{content:'+';color:#93bcff;font-size:20px}details[open] summary:before{content:'−'}
+summary b{margin-right:auto}em{font-size:12px;font-style:normal;color:#ffcf9d;background:#362c2a;border-radius:7px;padding:4px 9px}
+em.good{color:#6ff2ca;background:#123a35}details p{margin:16px 0 10px;color:#e8eef8}code{display:block;line-height:1.65;color:#d5deee;margin:6px 0;overflow-wrap:anywhere}
+.trace{border-top:1px solid #30415b;padding:12px 0}.trace small{display:block;margin-top:4px}
+footer{margin-top:24px;color:#9db0ca;font-size:14px}
+#paired{margin:18px 0;border-left:3px solid #89c4ff;padding:6px 16px;color:#e2eeff}
+@media(max-width:690px){summary b{width:75%}summary{gap:5px}main{width:91%}details{padding:10px}.line small{margin:0}}
 </style>
 <main>
-<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V13l8-8v15zm10 0V13l8-8v15zm10 0V13l7-7v15z" fill="#7cf2cb"/></svg> AGENTLAB <span id="model"></span></header>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V13l8-8v15zm10 0V13l8-8v15zm10 0V13l7-7v15z" fill="#7cf2cb"/></svg> AGENTLAB <small id="model"></small></header>
 <h1>Browser task comparison</h1>
-<p>Development set only. Success requires one correct transaction and an explicit Finish. No held-out results.</p>
-<section></section>
+<p>Development tasks only. Success requires exactly one correct receipt and an explicit Finish.</p>
+<section></section><div id="paired" hidden></div>
 <nav><b>Action traces</b><select aria-label="Environment" id="environment"><option value="">All environments</option><option>shop</option><option>booking</option><option>dashboard</option></select>
-<label><input id="diff" type="checkbox"> Changed outcomes only</label></nav>
+<select aria-label="Task filter" id="filter"><option value="">All outcomes</option><option value="changed">Changed outcomes</option><option value="memory">Memory changed success</option><option value="retry">Recovery triggered</option></select></nav>
 <div id="rows"></div>
-<footer>Each row is a paired task. Times include browser setup and local inference, including the first cold start. The structured variant changes both the page format and the instructions. Neither version uses memory.</footer>
+<footer>Expand each task to inspect plans, retrieved examples and actions. Calls include planning and retries. Times include browser setup and model loading. Task filters affect the traces only. These runs reuse development tasks, so gains cannot be assumed to transfer to new tasks.</footer>
 </main>
 <script>
 const runs=/*DATA*/
 const $=s=>document.querySelector(s)
 const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n}
+const success=r=>r.outcome==='success'
+const byName=name=>runs.find(r=>r.name===name)
+const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',guarded:'#ffa8ba'}
 $('#model').textContent=runs[0].model+'  /  LOCAL'
-for(const [index,run] of runs.entries()){
+for(const run of runs){
   const card=node('article','')
-  card.style.setProperty('--accent',index?'#7cf2cb':'#9fadff')
-  const passed=run.rows.filter(r=>r.outcome==='success')
-  card.append(node('h2',run.name),node('strong',passed.length+' / '+run.rows.length),node('small','tasks completed'))
+  card.style.setProperty('--accent',colors[run.name])
+  const passed=run.rows.filter(success)
+  const score=node('div','');score.className='line'
+  score.append(node('strong',passed.length+' / '+run.rows.length),node('small',Math.round(100*passed.length/run.rows.length)+'%'))
+  card.append(node('h2',run.name),score)
   for(const domain of ['shop','booking','dashboard']){
     const n=passed.filter(r=>r.domain===domain).length
     const total=run.rows.filter(r=>r.domain===domain).length
@@ -46,21 +57,45 @@ for(const [index,run] of runs.entries()){
     const progress=node('i','');progress.style.width=100*n/total+'%';bar.append(progress)
     row.append(node('span',domain),bar,node('span',n+' / '+total));card.append(row)
   }
+  const avg=key=>run.rows.reduce((s,r)=>s+r[key],0)/run.rows.length
+  const cost=node('small',avg('calls').toFixed(1)+' calls · '+Math.round(avg('tokens'))+' tokens per task')
+  cost.className='cost';card.append(cost)
   $('section').append(card)
 }
+const base=byName('planning'),mem=byName('memory')
+if(base && mem){
+  const delta=mem.rows.map((r,i)=>Number(success(r))-Number(success(base.rows[i])))
+  const count=n=>delta.filter(x=>x===n).length
+  $('#paired').hidden=false
+  $('#paired').textContent='Memory vs. planning on the same tasks  ·  '+count(1)+' improved, '+count(-1)+' regressed, '+count(0)+' unchanged in pass/fail.'
+}else $('option[value=memory]').disabled=true
+if(!byName('recovery') && !byName('guarded'))$('option[value=retry]').disabled=true
 function render(){
   $('#rows').replaceChildren()
   runs[0].rows.forEach((row,i)=>{
+    const filter=$('#filter').value
     if($('#environment').value && row.domain!==$('#environment').value)return
-    if($('#diff').checked && runs.every(run=>run.rows[i].outcome===row.outcome))return
+    if(filter==='changed' && runs.every(run=>run.rows[i].outcome===row.outcome))return
+    if(filter==='memory' && success(mem.rows[i])===success(base.rows[i]))return
+    if(filter==='retry' && !runs.some(run=>run.rows[i].recovery))return
     const d=node('details',''),head=node('summary','')
     head.append(node('b',row.id))
     d.append(head,node('p',row.goal))
     for(const run of runs){
       const r=run.rows[i],badge=node('em',run.name+' · '+r.outcome)
-      if(r.outcome==='success')badge.className='good'
+      if(success(r))badge.className='good'
       head.append(badge)
-      d.append(node('small',run.name+'  /  '+r.ms+' ms  /  '+r.tokens+' tokens'),node('code',r.steps.join(' → ')))
+      const trace=node('div','');trace.className='trace'
+      const name=node('b',run.name);name.style.color=colors[run.name]
+      const line=node('div','');line.className='line'
+      line.append(name,node('small',r.ms+' ms  /  '+r.tokens+' tokens  /  '+r.calls+' calls'))
+      trace.append(line)
+      if(r.plan)trace.append(node('small','Plan · '+[r.plan.open,r.plan.target,r.plan.submit].join(' → ')))
+      if(r.workflow)trace.append(node('small','Example · '+r.workflow+'  ('+r.sources.join(', ')+')'))
+      if(r.recovery)trace.append(node('small','Retry · '+r.recovery))
+      trace.append(node('code',r.actions.join(' → ')))
+      if(r.error)trace.append(node('small',r.error))
+      d.append(trace)
     }
     $('#rows').append(d)
   })
