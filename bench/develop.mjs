@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {tasks,grade} from './tasks.mjs'
 import {openWorkspace,observe,receipts} from './site.mjs'
 import {config,requestFor,localModel,generate,readAction} from './agent.mjs'
+import {verificationRequest,verifiedAction} from './verify.mjs'
 import {historyForTrial} from './loop.mjs'
 import {guardedClick} from './executor.mjs'
 import {readPanel} from './structured.mjs'
@@ -14,9 +15,9 @@ import {build} from './build-bank.mjs'
 import {retrieve} from './memory.mjs'
 
 const variant=process.argv[2] ?? 'reactive'
-const planning=['planning','memory','recovery','loop'].includes(variant)
-const withMemory=['memory','recovery','loop'].includes(variant)
-const recovery=['recovery','guarded','loop'].includes(variant)
+const planning=['planning','memory','recovery','loop','verify'].includes(variant)
+const withMemory=['memory','recovery','loop','verify'].includes(variant)
+const recovery=['recovery','guarded','loop','verify'].includes(variant)
 if(!planning && !['reactive','structured','guarded'].includes(variant))throw Error('Unknown development variant')
 const dev=tasks.filter(t=>t.split==='development')
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -35,7 +36,7 @@ const folder='runs/development-'+Date.now()
 mkdirSync(folder,{recursive:true})
 const save=(file,data)=>writeFileSync(folder+'/'+file+'.json',JSON.stringify(data,null,2))
 const sources=['tasks.mjs','site.mjs','workspace.html','agent.mjs','develop.mjs','structured.mjs',
-  'executor.mjs','loop.mjs','planning.mjs','memory.mjs','build-bank.mjs']
+  'executor.mjs','verify.mjs','loop.mjs','planning.mjs','memory.mjs','build-bank.mjs']
 mkdirSync(folder+'/source')
 const hashes={}
 for(const file of sources){
@@ -49,6 +50,7 @@ console.log('Development only',variant,folder)
 async function trial(browser,task){
   const {id,goal}=task
   const history=historyForTrial()
+  let groups
   let page,previous,retry
   const run={id,goal,steps:[],input:0,output:0,finished:false,blockedClicks:0,receipts:[],outcome:'interrupted'}
   const start=performance.now()
@@ -78,6 +80,7 @@ async function trial(browser,task){
       timeLeft()
       const obs=await observe(page)
       const remaining=config.maxGenerated-run.output
+      if(variant==='verify' && !groups)groups=obs.actions.filter(a=>a!=='Finish')
       if(planning && !run.plan){
         const request=planRequest(goal,obs,remaining,run.memory)
         run.plan=validPlan(await call({kind:'plan',request}),request.format)
@@ -95,9 +98,11 @@ async function trial(browser,task){
       }
       const request=variant==='reactive'?requestFor(goal,obs,remaining):
         actionRequest(goal,obs,remaining,run.plan,run.memory,retry)
-      const step={kind:retry?'retry':'action',request}
+      if(variant==='verify' && !retry)verificationRequest(request,goal,obs.panel,groups)
+      const step={kind:retry?'retry':request.format.properties.row?'verify':'action',request}
       retry=null
-      step.action=readAction(await call(step),request)
+      const response=await call(step)
+      step.action=step.kind==='verify'?verifiedAction(response,request,obs.panel):readAction(response,request)
       if(recovery && !run.recovery && run.steps.length<config.maxCalls){
         const reason=rejected(step.action,obs.panel)
         if(reason){

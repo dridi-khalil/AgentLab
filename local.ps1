@@ -1,4 +1,4 @@
-param([ValidateSet('practice','development')][string]$Mode='development',[ValidateSet('reactive','structured','planning','memory','recovery','guarded','loop')][string[]]$Variant=@('reactive'),[string]$BankDir='')
+param([ValidateSet('practice','development')][string]$Mode='development',[ValidateSet('reactive','structured','planning','memory','recovery','guarded','loop','verify')][string[]]$Variant=@('reactive'),[string]$BankDir='')
 $ErrorActionPreference='Stop'
 $originalHost=$env:OLLAMA_HOST
 $originalCloud=$env:OLLAMA_NO_CLOUD

@@ -41,6 +41,13 @@ for(const dir of process.argv.slice(2)){
         assert.equal(grade(dev[i],r.finished,r.receipts),r.outcome)
         for(const s of r.steps){
           if(s.kind==='plan')continue
+          if(s.kind==='verify'){
+            assert.equal(manifest.variant,'verify')
+            const check=JSON.parse(s.raw)
+            for(const field of ['group','row'])assert.ok(s.request.format.properties[field].enum.includes(check[field]))
+            // The fresh-browser replay checks the resulting click against the visible selection.
+            continue
+          }
           assert.equal(readAction(JSON.parse(s.raw),s.request),s.action)
         }
         const stops=r.steps.filter(s=>s.action==='Finish' && !s.rejected)
@@ -52,7 +59,12 @@ for(const dir of process.argv.slice(2)){
     if(r.memory) {
       for(const s of r.steps) {
         const prompt=JSON.stringify(s.request.messages)
-        assert.ok(prompt.includes(r.memory.workflow))
+        assert.equal(prompt.includes(r.memory.workflow),s.kind!=='verify')
+        if(s.kind==='verify'){
+          assert.ok(s.request.messages[1].content.startsWith('Goal: '+r.goal+'\n'))
+          assert.ok(!prompt.includes('Selected: '))
+          assert.ok(!prompt.includes('Plan: '))
+        }
         for(const src of r.memory.sources)assert.ok(!prompt.includes(src.id))
       }
     }
@@ -66,7 +78,7 @@ for(const dir of process.argv.slice(2)){
     sameSiteMemory:sum(r=>Number(!!r.memory && r.memory.sources.every(s=>s.id.split('-')[0]===r.id.split('-')[0]))),
     correct:sum(r=>Number(r.outcome==='success')),screens:rows.length}))
 }
-for(const [a,b] of [['planning','memory'],['memory','recovery'],['structured','guarded'],['recovery','loop']]){
+for(const [a,b] of [['planning','memory'],['memory','recovery'],['structured','guarded'],['recovery','loop'],['recovery','verify']]){
   const prior=runs.get(a),next=runs.get(b)
   if(!prior||!next)continue
   const changes=next.map((r,i)=>Number(r.outcome==='success')-Number(prior[i].outcome==='success'))

@@ -46,6 +46,7 @@ const results=files.map(dir=>{
       }
     }
     return {...diagnose(r),id:t.id,domain:t.domain,goal:r.goal,outcome:r.outcome,ms:r.ms,tokens:r.input+r.output,
+      checks:r.steps.filter(s=>s.kind==='verify' && s.raw && !r.error).map(s=>({...JSON.parse(s.raw),action:s.action})),
       calls:r.steps.length,plan:r.plan,recovery:r.recovery,error:r.error,workflow:r.memory?.workflow,
       sources:r.memory?.sources.map(s=>s.id),receipts:r.receipts,
       actions:r.steps.filter(s=>s.kind!=='plan').map(s=>s.rejected?'Blocked ('+s.action+')':s.action??'Error')}
@@ -58,14 +59,14 @@ const results=files.map(dir=>{
 })
 const html=readFileSync(new URL('report.html',import.meta.url),'utf8')
 const name=process.env.AGENTLAB_REPORT??'comparison'
-assert.ok(['comparison','planning','workflow','loop'].includes(name))
+assert.ok(['comparison','planning','workflow','loop','verify'].includes(name))
 const output='runs/'+name+'.html'
 writeFileSync(output,html.replace('/*DATA*/',()=>JSON.stringify(results).replaceAll('<','\\u003c')))
 console.log(output)
-if(name==='workflow'||name==='loop'){
+if(name==='workflow'||name==='loop'||name==='verify'){
   const csv=['task,variant,outcome,calls,tokens,receipts,blocked_clicks,reselected_after_clear']
   for(const run of results){
-    assert.ok(['structured','planning','memory','recovery','guarded','reactive','loop'].includes(run.name))
+    assert.ok(['structured','planning','memory','recovery','guarded','reactive','loop','verify'].includes(run.name))
     for(const row of run.rows){
       csv.push([row.id,run.name,row.outcome,row.calls,row.tokens,row.receipts.length,row.blockedClicks,
         Number(row.repeatedSelection)].join(','))

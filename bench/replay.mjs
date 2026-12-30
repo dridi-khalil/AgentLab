@@ -9,6 +9,7 @@ import {openWorkspace,observe,receipts} from './site.mjs'
 import {readPanel} from './structured.mjs'
 import {readAction,requestFor} from './agent.mjs'
 import {planRequest,validPlan,actionRequest,rejected,stalled} from './planning.mjs'
+import {verificationRequest,verifiedAction} from './verify.mjs'
 import {historyForTrial} from './loop.mjs'
 import {guardedClick} from './executor.mjs'
 
@@ -18,13 +19,15 @@ assert.ok(dirs.length,'Supply one or more workflow-v2 batches')
 
 async function replay(page,task,run,manifest){
   const {variant,config}=manifest
-  const planning=['planning','memory','recovery','loop'].includes(variant)
-  const recovery=['guarded','recovery','loop'].includes(variant)
+  const planning=['planning','memory','recovery','loop','verify'].includes(variant)
+  const recovery=['guarded','recovery','loop','verify'].includes(variant)
   const history=historyForTrial()
+  let groups
   let plan,previous,retry,used,finished=false,remaining=config.maxGenerated
   for(const [i,step] of run.steps.entries()){
     assert.ok(!finished,'Actions after Finish')
     const obs=await observe(page)
+    if(variant==='verify' && !groups)groups=obs.actions.filter(a=>a!=='Finish')
     if(planning && i===0){
       assert.equal(step.kind,'plan')
       const request=planRequest(task.goal,obs,remaining,run.memory)
@@ -44,11 +47,13 @@ async function replay(page,task,run,manifest){
     }
     const request=variant==='reactive'?requestFor(task.goal,obs,remaining):
       actionRequest(task.goal,obs,remaining,plan,run.memory,retry)
+    if(variant==='verify' && !retry)verificationRequest(request,task.goal,obs.panel,groups)
     assert.deepEqual(step.request,request)
-    assert.equal(step.kind,retry?'retry':'action')
+    assert.equal(step.kind,retry?'retry':request.format.properties.row?'verify':'action')
     retry=null
     remaining-=step.outputTokens
-    const action=readAction(JSON.parse(step.raw),request)
+    const response=JSON.parse(step.raw)
+    const action=step.kind==='verify'?verifiedAction(response,request,obs.panel):readAction(response,request)
     assert.equal(step.action,action)
     if(recovery && !used && i+1<config.maxCalls){
       const reason=rejected(action,obs.panel)
@@ -81,7 +86,7 @@ try{
     const manifest=read('manifest')
     assert.equal(manifest.protocol,'workflow-v2')
     assert.deepEqual(manifest.tasks,dev.map(t=>t.id))
-    for(const file of ['site.mjs','workspace.html','tasks.mjs','structured.mjs',...(manifest.hashes['loop.mjs']?['loop.mjs']:[]),'executor.mjs','planning.mjs','agent.mjs']){
+    for(const file of ['site.mjs','workspace.html','tasks.mjs','structured.mjs',...(manifest.hashes['verify.mjs']?['verify.mjs']:[]),...(manifest.hashes['loop.mjs']?['loop.mjs']:[]),'executor.mjs','planning.mjs','agent.mjs']){
       const snapshot=readFileSync(join(dir,'source',file))
       assert.equal(createHash('sha256').update(snapshot).digest('hex'),manifest.hashes[file],file+' snapshot changed')
       // Git normalizes line endings on checkout. Check the saved bytes above before comparing source.

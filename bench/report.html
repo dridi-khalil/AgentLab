@@ -40,7 +40,7 @@ const $=s=>document.querySelector(s)
 const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n}
 const success=r=>r.outcome==='success'
 const byName=name=>runs.find(r=>r.name===name)
-const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',loop:'#75e9c5',guarded:'#ffa8ba'}
+const colors={reactive:'#9fadff',structured:'#93befa',planning:'#c5a5ff',memory:'#75e9c5',recovery:'#ffd598',verify:'#75e9c5',loop:'#75e9c5',guarded:'#ffa8ba'}
 $('#model').textContent=[runs[0].model,runs[0].protocol,'LOCAL'].filter(Boolean).join('  /  ')
 for(const run of runs){
   const card=node('article','')
@@ -69,14 +69,16 @@ for(const run of runs){
   }
   $('section').append(card)
 }
-const pairedLoop=byName('loop') && byName('recovery')
-const base=byName(pairedLoop?'recovery':'planning'),mem=byName(pairedLoop?'loop':'memory')
-if(pairedLoop)$('option[value=memory]').textContent='Loop changed success'
+const candidate=byName('verify')??byName('loop')
+const paired=candidate && byName('recovery')
+const base=byName(paired?'recovery':'planning'),mem=paired?candidate:byName('memory')
+const label=paired?candidate.name[0].toUpperCase()+candidate.name.slice(1):'Memory'
+if(paired)$('option[value=memory]').textContent=label+' changed success'
 if(base && mem){
   const delta=mem.rows.map((r,i)=>Number(success(r))-Number(success(base.rows[i])))
   const count=n=>delta.filter(x=>x===n).length
   $('#paired').hidden=false
-  $('#paired').textContent=(pairedLoop?'Loop vs. recovery':'Memory vs. planning')+' on the same tasks  ·  '+count(1)+' improved, '+count(-1)+' regressed, '+count(0)+' unchanged in pass/fail.'
+  $('#paired').textContent=(paired?label+' vs. recovery':'Memory vs. planning')+' on the same tasks  ·  '+count(1)+' improved, '+count(-1)+' regressed, '+count(0)+' unchanged in pass/fail.'
 }else $('option[value=memory]').disabled=true
 if(!byName('loop') && !byName('recovery') && !byName('guarded'))$('option[value=retry]').disabled=true
 function render(){
@@ -104,6 +106,7 @@ function render(){
       trace.append(line)
       if(r.plan)trace.append(node('small','Plan · '+[r.plan.open,r.plan.target,r.plan.submit].join(' → ')))
       if(r.workflow)trace.append(node('small','Example · '+r.workflow+'  ('+r.sources.join(', ')+')'))
+      for(const check of r.checks??[])trace.append(node('small','Check · '+check.group+' / '+check.row+' → '+check.action))
       if(r.repeatedReview)trace.append(node('small','Reviewed the same slot again.'))
       if(r.recovery)trace.append(node('small','Retry · '+r.recovery))
       trace.append(node('code',r.actions.join(' → ')))

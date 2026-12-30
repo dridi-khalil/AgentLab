@@ -1,5 +1,6 @@
 import {historyForTrial} from './loop.mjs'
 import {diagnose} from './diagnose.mjs'
+import {verificationRequest,verifiedAction} from './verify.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {extract} from './build-bank.mjs'
@@ -93,4 +94,34 @@ test('a review cycle requires the same selection before both reviews',()=>{
   const check=label=>diagnose({steps:['Select A','Review slot',label,'Review slot'].map(action=>({action}))})
   assert.equal(check('Select A').repeatedReview,true)
   assert.equal(check('Select B').repeatedReview,false)
+})
+
+const groups=['Berlin','Paris']
+const panel={active:'Berlin',options:['LAPTOP=N1 | PRICE=$590 | BUTTON=Add N1','LAPTOP=N10 | PRICE=$460 | BUTTON=Add N10'],
+  selection:'Berlin · N1 · $590',controls:['Place order','Clear'],receipts:[]}
+function review(state){
+  const actions=['Finish',...groups,'Add N1','Add N10',...state.controls]
+  const request=actionRequest('Choose the cheapest', {panel:state,actions},31,{open:'Berlin',target:'secret plan'})
+  return verificationRequest(request,'Choose the cheapest',state,groups)
+}
+test('independent comparison uses visible choices and preserves generation budget',()=>{
+  const request=review(panel)
+  assert.equal(request.options.num_predict,31)
+  assert.deepEqual(request.format.properties.row.enum,['Add N1','Add N10'])
+  assert.ok(!JSON.stringify(request.messages).includes('secret plan'))
+  assert.equal(verifiedAction({group:'Paris',row:'Add N1'},request,panel),'Paris')
+  assert.equal(verifiedAction({group:'Berlin',row:'Add N10'},request,panel),'Add N10')
+  assert.throws(()=>verifiedAction({group:'Berlin',row:'Add N2'},request,panel))
+  assert.throws(()=>verifiedAction({group:'Oslo',row:'Add N1'},request,panel))
+})
+test('only matching group and exact row allow the review or confirmation control',()=>{
+  const choice={group:'Berlin',row:'Add N1'}
+  assert.equal(verifiedAction(choice,review(panel),panel),'Place order')
+  const stale={...panel,selection:'Paris · N1 · $590'}
+  assert.equal(verifiedAction(choice,review(stale),stale),'Add N1')
+  const booking={...panel,controls:['Review slot','Clear']}
+  assert.equal(verifiedAction(choice,review(booking),booking),'Review slot')
+  for(const state of [{...panel,receipts:['Saved']},{...panel,controls:[]}]){
+    assert.ok(review(state).format.properties.action)
+  }
 })
