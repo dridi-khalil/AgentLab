@@ -6,11 +6,11 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 **Development results.** Planning plus retrieval and one retry completed 14 of 24 tasks in the five-controller comparison. Planning alone completed 11, and adding retrieval without a retry completed 10. The clearest remaining failure was studio booking. The leading controller in that comparison completed only two of eight bookings. The 36 held-out tasks remain reserved for a separate model evaluation.
 
-[Latest experiment and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md)
+[Five-controller comparison and replay instructions](docs/workflow.md) · [Planning and memory results](docs/planning.md) · [Development review](docs/development.md) · [Research protocol](docs/protocol.md)
 
 ## Does a second look help?
 
-**Verify solved 17 of 24 development tasks (70.8%).** Recovery solved 14 (58.3%). In one store order, the model caught a $590 choice and switched to a $460 laptop. In a studio booking, it replaced the correct slot with a worse one. Both runs used the same eight-call ceiling.
+**Verify solved 17 of 24 development tasks (70.8%) in both run orders.** Recovery solved 14 (58.3%) each time. [Compare the two runs per task](docs/repeatability.md). In one store order, the model caught a $590 choice and switched to a $460 laptop. In a studio booking, it replaced the correct slot with a worse one. Both runs used the same eight-call ceiling.
 
 [See the paired results](docs/verification.md) · [Download the offline dashboard](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/verify.html) · [Inspect the 48 trials](results/verify.csv)
 

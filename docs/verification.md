@@ -34,6 +34,8 @@ Verify used six more calls and 3,257 fewer tokens overall. Recovery consumed 35,
 
 Recovery ran first, then Verify. Each ran once per task with Qwen 2.5 3B, seed 42, temperature zero, eight calls including planning and the same [retrieval bank](workflow.md). The development failures motivated this intervention. Repeatability, performance on constrained goals and the separate primary memory question remain open. The model has yet to see the 36 held-out tasks.
 
+The [reverse-order repeat](repeatability.md) reproduced the same outcomes on every task.
+
 Use the [bank preparation steps](planning.md) to set $source. The recorded source directory ended in 1798658734882. The paired batches ended in 1798669105816 and 1798669156263. Use the newly printed directories if another batch starts concurrently.
 
 ~~~powershell
