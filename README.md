@@ -8,6 +8,22 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 [Download the complete experiment](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/AgentLab-held-out-v1.zip) · [Browse the 432 trials](results/held-out-v1/trials.csv) · [Read the paired analysis](results/held-out-v1/README.md) · [Inspect the runner](bench/runner.mjs)
 
+## Watch two decisions
+
+[Watch the 54-second demo](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo.mp4) · [Read the action transcript](docs/demo.md)
+
+The agent uses a retrieved workflow to book the right studio slot. On a second task, it finds the right laptop and clicks Add six times without placing the order. The silent video replays four saved first-pass attempts in the original offline interfaces.
+
+## Verify the published results
+
+From a fresh clone, run the following with Node 24. It takes only a few seconds and works offline without a language model.
+
+~~~powershell
+node bench/check-evidence.mjs
+~~~
+
+This checks the ZIP and manifest digests, recreates the schedule, and reconciles all 432 trial rows with the saved replay flags and completion counts. For full [offline browser replay](results/held-out-v1/README.md#verify-the-evidence), use the archived source and saved responses.
+
 ## Held-out results
 
 We ran six controllers on 36 new tasks, twice each. Each task combined a constraint with an objective, such as finding the earliest studio slot lasting at least 45 minutes. The second pass reversed controller order. Success required one correct receipt followed by an explicit Finish.
