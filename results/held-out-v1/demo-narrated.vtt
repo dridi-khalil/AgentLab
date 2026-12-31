@@ -1,0 +1,58 @@
+WEBVTT
+
+00:00:00.390 --> 00:00:03.520
+Can an AI agent learn from a past success?
+
+00:00:04.000 --> 00:00:05.470
+First, a studio booking.
+
+00:00:05.950 --> 00:00:08.790
+The planner clicks Finish
+before it even picks a day.
+
+00:00:09.190 --> 00:00:10.860
+No booking, no receipt.
+
+00:00:11.270 --> 00:00:13.960
+Now we give it an example
+from a previous task.
+
+00:00:14.310 --> 00:00:16.100
+This time, it selects Monday,
+
+00:00:16.110 --> 00:00:18.830
+reviews the one o’clock slot, and books it.
+
+00:00:19.070 --> 00:00:21.440
+The receipt confirms it got the right hour.
+
+00:00:21.890 --> 00:00:23.450
+Next, a laptop order.
+
+00:00:23.850 --> 00:00:26.820
+The planner finds the cheapest option
+within the memory limit,
+
+00:00:26.840 --> 00:00:29.000
+places the order, and finishes.
+
+00:00:29.400 --> 00:00:32.540
+With the example,
+the agent finds the same laptop.
+
+00:00:32.840 --> 00:00:35.320
+Then it clicks Add six times.
+
+00:00:35.710 --> 00:00:38.230
+It runs out of calls
+without placing the order.
+
+00:00:38.740 --> 00:00:40.540
+Across the full evaluation,
+
+00:00:40.670 --> 00:00:45.650
+memory raised completions from fifteen
+to nineteen out of seventy-two attempts.
+
+00:00:46.030 --> 00:00:48.040
+The gains depended on the task.

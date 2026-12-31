@@ -10,9 +10,9 @@ AgentLab runs Qwen in isolated Chrome sessions against a synthetic equipment sto
 
 ## Watch two decisions
 
-[Watch the 54-second demo](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo.mp4) · [Read the action transcript](docs/demo.md)
+[Watch the narrated demo (49 seconds)](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo-narrated.mp4) · [English captions](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo-narrated.vtt) · [Silent version](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo.mp4) · [Transcript and task IDs](docs/demo.md)
 
-The agent uses a retrieved workflow to book the right studio slot. On a second task, it finds the right laptop and clicks Add six times without placing the order. The silent video replays four saved first-pass attempts in the original offline interfaces.
+The agent uses a retrieved workflow to book the right studio slot. On a second task, it finds the right laptop and clicks Add six times without placing the order. The demo replays four first-pass attempts in the original offline interfaces. Daniel’s AI narration was generated with ElevenLabs.
 
 ## Verify the published results
 

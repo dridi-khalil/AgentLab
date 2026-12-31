@@ -1,8 +1,24 @@
 # Two decisions from AgentLab
 
-[Watch the silent demo](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo.mp4) · [Open the trial data](../results/held-out-v1/trials.csv)
+[Watch the narrated demo (49 seconds)](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo-narrated.mp4) · [English captions](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo-narrated.vtt) · [Silent version](https://github.com/dridi-khalil/AgentLab/raw/refs/heads/main/results/held-out-v1/demo.mp4) · [Open the trial data](../results/held-out-v1/trials.csv)
 
 These examples illustrate opposite outcomes in the first pass. The video replays the model’s stored actions on synthetic pages. The agent had eight calls per attempt, including its initial plan. Memory supplied a short sequence of actions from a successful development task with the record identifiers removed.
+
+## Narration transcript
+
+Daniel is an AI voice generated with ElevenLabs. To use the captions locally, save the MP4 and WebVTT together and load the VTT as a subtitle track in your video player.
+
+**00:00**  Can an AI agent learn from a past success?
+
+**00:04**  First, a studio booking. The planner clicks Finish before it even picks a day. No booking, no receipt.
+
+**00:11**  Now we give it an example from a previous task. This time, it selects Monday, reviews the one o’clock slot, and books it. The receipt confirms it got the right hour.
+
+**00:21**  Next, a laptop order. The planner finds the cheapest option within the memory limit, places the order, and finishes.
+
+**00:29**  With the example, the agent finds the same laptop. Then it clicks Add six times. It runs out of calls without placing the order.
+
+**00:38**  Across the full evaluation, memory raised completions from fifteen to nineteen out of seventy-two attempts. The gains depended on the task.
 
 ## Booking a studio
 
